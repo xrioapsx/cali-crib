@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CaliCrib has moved</title>
+  <meta name="theme-color" content="#0b0d10" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d10; color: #e8edf3;
+      font: 16px/1.5 system-ui, -apple-system, sans-serif; padding: 24px; box-sizing: border-box; text-align: center; }
+    a { color: #d4ff3a; font-weight: 700; }
+    p { max-width: 420px; color: #9aa4b2; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CaliCrib has moved</h1>
+    <p>Taking you to <a id="go" href="https://cali-crib.web.app/">cali-crib.web.app</a>. Your progress on this phone comes with you.</p>
+    <p>Added CaliCrib to your home screen? Remove the old icon and add it again from the new address.</p>
+  </main>
+  <script>
+    // Carry progress saved on this address (before accounts existed) to the new address.
+    // It travels in the #fragment, which browsers never send to any server.
+    var url = 'https://cali-crib.web.app/';
+    try {
+      var s = localStorage.getItem('calisthenics-guru.v1');
+      if (s) url += '#import=' + encodeURIComponent(btoa(unescape(encodeURIComponent(s))));
+    } catch (e) {}
+    document.getElementById('go').href = url;
+    location.replace(url);
+  </script>
+</body>
+</html>

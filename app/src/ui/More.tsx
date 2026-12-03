@@ -1,5 +1,17 @@
+import type { User } from 'firebase/auth';
+import { signOut } from '../cloud/firebase';
+import { syncError, useSyncStatus } from '../cloud/sync';
 import { LEVELS } from '../data/program';
 import { resetAll, setState, useAppState } from '../state/store';
+
+const SYNC_TEXT: Record<string, string> = {
+  idle: 'Not syncing',
+  loading: 'Loading…',
+  saving: 'Saving…',
+  synced: '✓ Saved to your account',
+  offline: 'Offline — will sync when you reconnect',
+  error: 'Sync problem — will retry',
+};
 
 const SOURCES: [string, string][] = [
   ['ACSM 2026 resistance training position stand', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823'],
@@ -20,13 +32,27 @@ const SOURCES: [string, string][] = [
   ['PAR-Q+ screening', 'https://eparmedx.com/'],
 ];
 
-export function More() {
+export function More({ user }: { user: User }) {
   const s = useAppState();
+  const sync = useSyncStatus();
   return (
     <div className="screen">
       <div>
         <div className="eyebrow">More</div>
         <h1 className="title">About &amp; settings</h1>
+      </div>
+
+      <div className="card">
+        <b>Account</b>
+        <div className="row">
+          {user.photoURL && <img src={user.photoURL} alt="" width={40} height={40} style={{ borderRadius: 12 }} referrerPolicy="no-referrer" />}
+          <div className="grow">
+            <div style={{ fontWeight: 700 }}>{user.displayName ?? 'Signed in'}</div>
+            <div className="muted small">{user.email}</div>
+          </div>
+        </div>
+        <div className={`small ${sync === 'synced' ? 'accent' : 'muted'}`} title={sync === 'error' ? syncError() : undefined}>{SYNC_TEXT[sync]}</div>
+        <button className="btn ghost small" onClick={() => confirm('Sign out? Your progress stays saved in your account.') && void signOut()}>Sign out</button>
       </div>
 
       <div className="card">
@@ -87,8 +113,8 @@ export function More() {
         </ul>
       </div>
 
-      <button className="btn danger block" onClick={() => confirm('Delete all progress on this device? This cannot be undone.') && resetAll()}>Reset all data</button>
-      <p className="muted small" style={{ textAlign: 'center' }}>Data is stored only on this device.</p>
+      <button className="btn danger block" onClick={() => confirm('Start over from scratch? This deletes all progress in your account on every device and cannot be undone.') && resetAll()}>Reset all progress</button>
+      <p className="muted small" style={{ textAlign: 'center' }}>Progress is saved to your Google account in Firebase and cached on this device.</p>
     </div>
   );
 }

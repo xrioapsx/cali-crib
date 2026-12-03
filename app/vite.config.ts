@@ -3,13 +3,15 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  // GitHub Pages serves the site at https://xrioapsx.github.io/cali-crib/
-  base: process.env.GITHUB_PAGES ? '/cali-crib/' : '/',
+  // Served from the root of Firebase Hosting: https://cali-crib.web.app
+  base: '/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      // Firebase's sign-in helper lives at /__/auth/*: never answer it with the cached app shell.
+      workbox: { navigateFallbackDenylist: [/^\/__\//] },
       manifest: {
         name: 'CaliCrib',
         short_name: 'CaliCrib',

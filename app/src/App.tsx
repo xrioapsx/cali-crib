@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
+import { watchAuth } from './cloud/firebase';
+import { startSync, useSyncStatus } from './cloud/sync';
+import { Loading, SignIn } from './ui/SignIn';
 import { buildSession, type BuiltSession } from './data/session';
 import { GATES } from './data/tests';
 import { completeSession, setState, useAppState } from './state/store';
@@ -28,6 +32,23 @@ export default function App() {
   const [detail, setDetail] = useState<string | null>(null);
   const [placement, setPlacement] = useState(false);
   const [ankle, setAnkle] = useState(false);
+  const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = still checking
+  const sync = useSyncStatus();
+
+  useEffect(
+    () =>
+      watchAuth((u) => {
+        setUser(u);
+        setTab('home');
+        setSession(null);
+        void startSync(u);
+      }),
+    [],
+  );
+
+  if (user === undefined) return <div className="app"><Loading text="Starting up…" /></div>;
+  if (!user) return <div className="app"><SignIn /></div>;
+  if (sync === 'loading') return <div className="app"><Loading /></div>;
 
   if (!s.onboarded)
     return (
@@ -83,7 +104,7 @@ export default function App() {
       )}
       {tab === 'library' && <Library onOpen={setDetail} />}
       {tab === 'progress' && <Progress />}
-      {tab === 'more' && <More />}
+      {tab === 'more' && <More user={user} />}
       <nav className="tabs" aria-label="Main">
         <div className="tabs-inner">
           {(Object.keys(LABELS) as Tab[]).map((t) => (

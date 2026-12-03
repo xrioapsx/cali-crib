@@ -36,9 +36,10 @@ export interface AppState {
   sound: boolean;
 }
 
-const KEY = 'calisthenics-guru.v1';
+export const LEGACY_KEY = 'calisthenics-guru.v1';
+export const userKey = (uid: string) => `calicrib.v1:${uid}`;
 
-const fresh = (): AppState => {
+export const fresh = (): AppState => {
   const now = new Date().toISOString();
   return {
     version: 1,
@@ -61,51 +62,69 @@ const fresh = (): AppState => {
   };
 };
 
-function load(): AppState {
+export function readLocal(key: string): AppState | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(key);
     if (raw) return { ...fresh(), ...JSON.parse(raw) };
   } catch {
     /* storage unavailable */
   }
-  return fresh();
+  return null;
 }
 
-let state: AppState = load();
+// Signed out → nothing is persisted. Signed in → cached per account on this device,
+// and the cloud sync (src/cloud/sync.ts) mirrors every change to Firestore.
+let storageKey: string | null = null;
+let state: AppState = fresh();
 const listeners = new Set<() => void>();
 
 function save() {
+  if (!storageKey) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
     /* ignore */
   }
 }
 
+function emit() {
+  listeners.forEach((l) => l());
+}
+
 export function setState(fn: (s: AppState) => AppState) {
   state = fn(state);
   save();
-  listeners.forEach((l) => l());
+  emit();
+}
+
+/** Swap in a whole state (sign-in, sign-out, cloud merge). */
+export function replaceState(next: AppState, key: string | null) {
+  storageKey = key;
+  state = next;
+  save();
+  emit();
 }
 
 export function getState() {
   return state;
 }
 
-export function useAppState(): AppState {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => state,
-  );
+export function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
 }
 
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, () => state);
+}
+
+/** Start over on this account (keeps the sign-in). */
 export function resetAll() {
   state = fresh();
   save();
-  listeners.forEach((l) => l());
+  emit();
 }
 
 // ---------- derived helpers ----------

@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // GitHub Pages serves the site at https://xrioapsx.github.io/cali-crib/
+  base: process.env.GITHUB_PAGES ? '/cali-crib/' : '/',
   plugins: [
     react(),
     VitePWA({

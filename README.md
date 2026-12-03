@@ -16,7 +16,7 @@ npm run dev        # http://localhost:5173  (open /?gallery to see every illustr
 npm run build      # static files in app/dist — host anywhere (Netlify, Vercel, GitHub Pages, …)
 ```
 
-To use it on a phone, host `app/dist` on any static host over HTTPS, open it in the phone browser and choose "Add to Home Screen".
+**Live:** https://xrioapsx.github.io/cali-crib/ — every push to `main` redeploys via GitHub Actions. On a phone, open it and choose "Add to Home Screen".
 
 ## Where things live
 

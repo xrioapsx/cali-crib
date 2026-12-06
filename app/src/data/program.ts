@@ -1,217 +1,195 @@
-// The six-level program from reports/Home calisthenics beginner progression.md.
-// Rx = prescription. min/max are reps (mode 'reps') or seconds (mode 'hold').
+// Military calisthenics program — see reports/Military calisthenics program.md.
+// Built from Gritty Soldier, Rowan Row and Fitness BeeZee no-equipment workouts.
 
-export interface Rx {
-  ex: string;
-  sets: number;
-  min: number;
-  max: number;
-  note?: string;
+export interface Tier {
+  n: number;
+  name: string;
+  work: number; // seconds of work per 60-second slot
+  rest: number;
+  summary: string;
 }
 
-export type Circuit = Rx[];
-
-export type SessionKind =
-  | 'upperA'
-  | 'lowerA'
-  | 'easyBack'
-  | 'upperB'
-  | 'lowerB'
-  | 'easyMobility'
-  | 'day7';
-
-export const ROTATION: SessionKind[] = [
-  'upperA',
-  'lowerA',
-  'easyBack',
-  'upperB',
-  'lowerB',
-  'easyMobility',
-  'day7',
+export const TIERS: Tier[] = [
+  { n: 1, name: 'Recruit', work: 30, rest: 30, summary: '30 s work / 30 s rest. Knee push-ups, bent-knee core work, step-back burpees.' },
+  { n: 2, name: 'Trooper', work: 40, rest: 20, summary: '40 s work / 20 s rest — the channels’ standard. Full push-ups, squat jumps, flutter kicks.' },
+  { n: 3, name: 'Ranger', work: 45, rest: 15, summary: '45 s work / 15 s rest. Hand-release push-ups, prisoner squats, knee-drive lunges, dive bombers.' },
+  { n: 4, name: 'Commando', work: 50, rest: 10, summary: '50 s work / 10 s rest. Tempo and archer push-ups, jump lunges, V-ups.' },
 ];
+export const MAX_TIER = TIERS.length;
+export const tierOf = (n: number) => TIERS[Math.min(Math.max(n, 1), MAX_TIER) - 1];
 
-export const SESSION_TITLE: Record<SessionKind | 'light' | 'test', string> = {
-  upperA: 'Upper A',
-  upperB: 'Upper B',
-  lowerA: 'Lower A',
-  lowerB: 'Lower B',
-  easyBack: 'Easy: Back & Mobility',
-  easyMobility: 'Easy: Mobility & Recovery',
-  day7: 'Test or Light',
-  light: 'Light full-body',
+/** Movement families: the exercise used at Tier 1 / 2 / 3 / 4. */
+export const FAMILIES: Record<string, [string, string, string, string]> = {
+  // push
+  pushup: ['knee_pushup', 'pushup', 'hrpu', 'tempo_pushup'],
+  close: ['knee_close_pushup', 'close_pushup', 'diamond_pushup', 'diamond_pushup'],
+  wide: ['knee_wide_pushup', 'wide_pushup', 'wide_pushup', 'archer_pushup'],
+  staggered: ['knee_staggered_pushup', 'staggered_pushup', 'staggered_pushup', 'archer_pushup'],
+  tap: ['knee_shoulder_taps', 'shoulder_taps', 'pushup_tap', 'pushup_tap'],
+  pike: ['pike_hold', 'pike_pushup', 'dive_bomber', 'dive_bomber'],
+  dip: ['floor_dip_bent', 'floor_dip', 'floor_dip_leg', 'triceps_pushup'],
+  negative: ['knee_negative', 'pushup_negative', 'pushup_negative_5', 'hrpu'],
+  // legs
+  squat: ['squat', 'squat', 'prisoner_squat', 'tempo_squat'],
+  jumpsquat: ['squat_calf', 'squat_jump', 'squat_jump', 'squat_jump'],
+  revlunge: ['reverse_lunge', 'reverse_lunge', 'reverse_lunge_knee', 'jump_lunge'],
+  fwdlunge: ['forward_lunge', 'forward_lunge', 'walking_lunge', 'jump_lunge'],
+  sidelunge: ['side_lunge', 'side_lunge', 'cossack', 'cossack'],
+  sumo: ['sumo_squat', 'sumo_squat', 'sumo_pulse', 'sumo_jump'],
+  curtsy: ['curtsy_lunge', 'curtsy_lunge', 'curtsy_lunge', 'curtsy_lunge'],
+  bridge: ['glute_bridge', 'bridge_march', 'single_leg_bridge', 'single_leg_bridge_pause'],
+  calf: ['calf_raise', 'calf_raise', 'single_calf_raise', 'single_calf_raise'],
+  sprinter: ['sprinter_lunge', 'sprinter_lunge', 'sprinter_lunge', 'sprinter_lunge_hop'],
+  // back
+  snow: ['reverse_snow_angel', 'reverse_snow_angel', 'reverse_snow_angel_pause', 'reverse_snow_angel_pause'],
+  swim: ['slow_swimmers', 'swimmers', 'swimmers', 'swimmers_hold'],
+  superman: ['superman_pull', 'superman_pull', 'superman_pull_hold', 'superman_pull_hold'],
+  ytw: ['ytw', 'ytw', 'ytw', 'ytw'],
+  cobra: ['cobra_hold', 'cobra_hold', 'cobra_hold', 'cobra_hold'],
+  backext: ['back_extension', 'back_extension', 'back_extension', 'back_extension'],
+  row: ['knee_plank_row', 'plank_row', 'plank_row_narrow', 'renegade_pushup'],
+  // core
+  plank: ['knee_plank', 'plank', 'plank', 'shoulder_taps'],
+  flutter: ['bent_flutters', 'flutter_kicks', 'flutter_kicks', 'flutter_overhead'],
+  legraise: ['bent_leg_raise', 'leg_raise', 'leg_raise', 'leg_raise_lift'],
+  bicycle: ['bicycle_crunch', 'bicycle_crunch', 'bicycle_crunch', 'bicycle_crunch'],
+  deadbug: ['dead_bug', 'dead_bug', 'dead_bug', 'hollow_tuck'],
+  heel: ['heel_touches', 'heel_touches', 'heel_touches', 'heel_touches'],
+  twist: ['russian_twist_down', 'russian_twist', 'russian_twist', 'russian_twist'],
+  climber: ['mountain_climbers', 'mountain_climbers', 'mountain_climbers', 'mountain_climbers'],
+  birddog: ['bird_dog', 'bird_dog', 'bird_dog', 'bird_dog'],
+  bear: ['bear_plank', 'bear_plank', 'bear_plank', 'bear_plank'],
+  vup: ['seated_knee_tuck', 'seated_knee_tuck', 'alt_v_up', 'v_up'],
+  sideplank: ['knee_side_plank', 'side_plank', 'side_plank', 'side_plank_dip'],
+  revcrunch: ['reverse_crunch', 'reverse_crunch', 'reverse_crunch', 'reverse_crunch'],
+  // cardio
+  jacks: ['jumping_jacks', 'jumping_jacks', 'jumping_jacks', 'jumping_jacks'],
+  highknees: ['high_knees', 'high_knees', 'high_knees', 'high_knees'],
+  burpee: ['step_burpee', 'burpee', 'burpee', 'burpee_jump'],
+  commando: ['knee_commando', 'commando', 'commando', 'commando'],
+  plankjack: ['plank_jacks', 'plank_jacks', 'plank_jacks', 'plank_jacks'],
+  skater: ['skater_steps', 'skater', 'skater', 'skater'],
+  inchworm: ['inchworm', 'inchworm', 'inchworm', 'inchworm'],
+};
+
+export const familyEx = (family: string, tier: number) => FAMILIES[family][Math.min(Math.max(tier, 1), MAX_TIER) - 1];
+
+export type SessionKind = 'fullA' | 'legsCore' | 'pushCore' | 'cardio' | 'backCore' | 'fullB' | 'day7';
+export type AnyKind = SessionKind | 'mobility' | 'test';
+
+export const ROTATION: SessionKind[] = ['fullA', 'legsCore', 'pushCore', 'cardio', 'backCore', 'fullB', 'day7'];
+
+export const SESSION_TITLE: Record<AnyKind, string> = {
+  fullA: 'Full Body A',
+  legsCore: 'Legs & Core',
+  pushCore: 'Push & Core',
+  cardio: 'Cardio Conditioning',
+  backCore: 'Back & Core',
+  fullB: 'Full Body B',
+  day7: 'Stretch or Test',
+  mobility: 'Stretch & Mobility',
   test: 'Test day',
 };
 
-export const SESSION_BLURB: Record<SessionKind | 'light' | 'test', string> = {
-  upperA: 'Push + upper back + plank. Hard day: stop 2–3 reps before failure.',
-  upperB: 'Push variation + upper back + hollow/dead bug. Hard day.',
-  lowerA: 'Squat pattern + hip extension + side plank. Hard day.',
-  lowerB: 'Single-leg work + hamstrings + side plank. Hard day.',
-  easyBack: 'Light back work, technique practice and mobility. Easy — leave lots in the tank.',
-  easyMobility: 'Longer stretches, deep squat, wrists and breathing. Recovery day.',
-  day7: 'Level-test attempts if eligible, otherwise a light full-body session.',
-  light: '1–2 easy sets of each pattern. Keep 4+ reps in reserve.',
-  test: 'Attempt your level-test items. Full effort, perfect form.',
+export const SESSION_LETTER: Record<SessionKind, string> = { fullA: 'F', legsCore: 'L', pushCore: 'P', cardio: 'C', backCore: 'B', fullB: 'F', day7: 'S' };
+
+export const SESSION_BLURB: Record<AnyKind, string> = {
+  fullA: 'Chest & triceps, legs, back & core, then a burpee burnout. Gritty Soldier style.',
+  legsCore: 'Squats, lunges and bridges, then a core block.',
+  pushCore: 'Push-up variations, shoulders & triceps, then core.',
+  cardio: 'Three conditioning rounds to build your engine — keep moving the whole slot.',
+  backCore: 'Floor back work for posture and shoulder health, then core.',
+  fullB: 'Strength, conditioning, then core & endurance — Rowan Row’s three-round format.',
+  day7: 'Level test if it’s open, otherwise an easy stretch and mobility day.',
+  mobility: 'Dynamic mobility flow and a full-body stretch. Easy day — recover for next week.',
+  test: 'Warm up, then take your tier test items. Full effort, strict form.',
 };
 
-export interface Level {
-  n: number;
+export interface Block {
   name: string;
-  summary: string;
-  upperA: Circuit[];
-  upperB: Circuit[];
-  lowerA: Circuit[];
-  lowerB: Circuit[];
-  // main push / squat / back / bridge / core used for easy & light days
-  primary: { push: string; legs: string; back: string; posterior: string; core: string };
+  slots: string[]; // family ids, 4 per block
 }
 
-const r = (ex: string, sets: number, min: number, max: number, note?: string): Rx => ({ ex, sets, min, max, note });
+export const WORKOUTS: Record<Exclude<SessionKind, 'day7'>, Block[]> = {
+  fullA: [
+    { name: 'Chest & triceps', slots: ['pushup', 'close', 'tap', 'negative'] },
+    { name: 'Legs', slots: ['squat', 'revlunge', 'jumpsquat', 'bridge'] },
+    { name: 'Back & core', slots: ['snow', 'superman', 'flutter', 'plank'] },
+  ],
+  legsCore: [
+    { name: 'Legs I', slots: ['squat', 'revlunge', 'sidelunge', 'bridge'] },
+    { name: 'Legs II', slots: ['sumo', 'fwdlunge', 'jumpsquat', 'calf'] },
+    { name: 'Core', slots: ['flutter', 'legraise', 'sideplank', 'plank'] },
+  ],
+  pushCore: [
+    { name: 'Chest', slots: ['pushup', 'wide', 'staggered', 'negative'] },
+    { name: 'Shoulders & triceps', slots: ['pike', 'dip', 'close', 'tap'] },
+    { name: 'Core', slots: ['deadbug', 'bicycle', 'twist', 'plank'] },
+  ],
+  cardio: [
+    { name: 'Build', slots: ['jacks', 'highknees', 'climber', 'skater'] },
+    { name: 'Peak', slots: ['burpee', 'jumpsquat', 'plankjack', 'sprinter'] },
+    { name: 'Finish', slots: ['commando', 'heel', 'inchworm', 'bear'] },
+  ],
+  backCore: [
+    { name: 'Back I', slots: ['superman', 'swim', 'ytw', 'row'] },
+    { name: 'Back II', slots: ['snow', 'cobra', 'backext', 'bridge'] },
+    { name: 'Core', slots: ['birddog', 'revcrunch', 'vup', 'sideplank'] },
+  ],
+  fullB: [
+    { name: 'Round 1 · Strength', slots: ['pushup', 'squat', 'row', 'sidelunge'] },
+    { name: 'Round 2 · Conditioning', slots: ['burpee', 'climber', 'curtsy', 'commando'] },
+    { name: 'Round 3 · Core & endurance', slots: ['vup', 'twist', 'bear', 'sprinter'] },
+  ],
+};
 
-export const LEVELS: Level[] = [
-  {
-    n: 1,
-    name: 'Wall & floor foundation',
-    summary: 'Learn the basic shapes: wall push-ups, assisted squats, bridges and planks.',
-    upperA: [[r('wall_pushup', 3, 8, 15, 'Walk feet back as it gets easy'), r('wall_scap_squeeze', 2, 8, 8), r('plank', 2, 15, 20, 'From knees if needed')]],
-    upperB: [[r('wall_pushup', 3, 8, 15, '3-second lowering'), r('prone_w', 2, 8, 12), r('dead_bug', 2, 6, 6)]],
-    lowerA: [[r('wall_assisted_squat', 3, 8, 15), r('glute_bridge', 3, 12, 15), r('dead_bug', 2, 6, 6)]],
-    lowerB: [[r('wall_sit', 2, 20, 30), r('glute_bridge', 3, 12, 15), r('plank', 2, 15, 20, 'From knees if needed')]],
-    primary: { push: 'wall_pushup', legs: 'wall_assisted_squat', back: 'prone_w', posterior: 'glute_bridge', core: 'plank' },
-  },
-  {
-    n: 2,
-    name: 'Knees and negatives',
-    summary: 'Knee push-ups, slow full push-up negatives, free squats and split squats.',
-    upperA: [[r('knee_pushup', 3, 6, 12), r('prone_t', 2, 8, 12), r('plank', 3, 20, 30)]],
-    upperB: [
-      [r('pushup_negative', 2, 3, 3), r('reverse_snow_angel', 2, 10, 10), r('dead_bug', 2, 8, 8)],
-      [r('knee_pushup', 2, 6, 12), r('prone_y', 2, 8, 12)],
-    ],
-    lowerA: [[r('squat', 3, 12, 20), r('bridge_march', 2, 8, 8), r('knee_side_plank', 2, 20, 30)]],
-    lowerB: [[r('split_squat_wall', 2, 6, 10), r('arch_raise', 2, 10, 10), r('knee_side_plank', 2, 20, 30)]],
-    primary: { push: 'knee_pushup', legs: 'squat', back: 'prone_t', posterior: 'glute_bridge', core: 'plank' },
-  },
-  {
-    n: 3,
-    name: 'First full push-ups',
-    summary: 'Full push-ups, unsupported split squats, single-leg bridges and hollow holds.',
-    upperA: [
-      [r('pushup', 3, 3, 8), r('ytw_cluster', 3, 5, 5, '5 Y + 5 T + 5 W = 1 set'), r('plank', 3, 30, 40)],
-      [r('knee_pushup', 1, 8, 12, 'Back-off set')],
-    ],
-    upperB: [[r('pushup_negative', 3, 3, 5), r('swimmers', 3, 20, 20), r('tuck_hollow', 2, 20, 20)]],
-    lowerA: [[r('tempo_squat', 2, 15, 25), r('single_leg_bridge', 3, 8, 12), r('side_plank', 2, 20, 30)]],
-    lowerB: [[r('split_squat', 3, 8, 12), r('arch_hold', 2, 20, 30), r('side_plank', 2, 20, 30)]],
-    primary: { push: 'pushup', legs: 'squat', back: 'prone_y', posterior: 'single_leg_bridge', core: 'plank' },
-  },
-  {
-    n: 4,
-    name: 'Volume and the single leg',
-    summary: 'More push-ups, pike push-ups, and your first single-leg squats against the wall.',
-    upperA: [[r('pushup', 3, 8, 15), r('back_widow', 3, 8, 12, '2 s squeeze'), r('plank', 3, 40, 50)], [r('reverse_snow_angel', 2, 12, 15)]],
-    upperB: [[r('pike_pushup', 3, 5, 8), r('prone_y', 2, 10, 10, '3 s hold at top'), r('one_leg_hollow', 2, 20, 30)], [r('arch_hold', 2, 30, 45)]],
-    lowerA: [[r('wall_pistol_partial', 3, 5, 8), r('single_leg_bridge', 2, 10, 10, '3–5 s hold at top'), r('side_plank', 2, 30, 40)], [r('hamstring_walkout', 2, 6, 6)]],
-    lowerB: [[r('tempo_split_squat', 2, 10, 10), r('single_leg_rdl_wall', 2, 8, 8), r('side_plank', 2, 30, 40)]],
-    primary: { push: 'pushup', legs: 'squat', back: 'back_widow', posterior: 'single_leg_bridge', core: 'plank' },
-  },
-  {
-    n: 5,
-    name: 'Solid fundamentals',
-    summary: 'Diamond and pike push-ups, full-depth assisted pistols, 60-second holds.',
-    upperA: [[r('pushup', 3, 10, 20, 'Last set: stop 2 reps short'), r('back_widow', 3, 10, 12, '3 s squeeze'), r('plank', 2, 60, 60)], [r('ytw_cluster', 3, 5, 5, '3–5 s hold each rep')]],
-    upperB: [[r('diamond_pushup', 3, 5, 8), r('arch_rock', 2, 10, 10), r('hollow', 3, 20, 30)], [r('pike_pushup', 3, 6, 10), r('sock_floor_pull', 2, 8, 8)]],
-    lowerA: [[r('LEGS_MAIN', 3, 3, 6), r('long_lever_sl_bridge', 3, 8, 12), r('side_plank_leg_lift', 2, 40, 60)], [r('squat', 1, 25, 35, 'Endurance set')]],
-    lowerB: [[r('LEGS_MAIN', 3, 3, 6), r('single_leg_rdl', 2, 8, 8), r('arch_hold', 2, 45, 60)], [r('sock_leg_curl', 2, 6, 8)]],
-    primary: { push: 'pushup', legs: 'squat', back: 'back_widow', posterior: 'long_lever_sl_bridge', core: 'plank' },
-  },
-  {
-    n: 6,
-    name: 'Beyond fundamentals',
-    summary: 'Diamond push-ups, unassisted pistols (or shrimps), hollow rocks, optional handstand.',
-    upperA: [[r('diamond_pushup', 3, 6, 10), r('back_widow', 3, 12, 12, '3 s squeeze'), r('plank', 2, 60, 90)], [r('wall_handstand', 3, 15, 30)]],
-    upperB: [[r('pike_pushup', 3, 6, 10, '3 s lowering'), r('arch_rock', 3, 10, 15), r('hollow_rock', 3, 10, 15)], [r('long_lever_y_hold', 2, 20, 30)]],
-    lowerA: [[r('LEGS_MAIN', 3, 3, 5), r('long_lever_sl_bridge', 3, 12, 12), r('side_plank', 2, 60, 60)]],
-    lowerB: [[r('single_leg_wall_sit', 2, 30, 45), r('single_leg_rdl', 3, 8, 8, '2 s pause at bottom'), r('side_plank', 2, 60, 60)], [r('sock_sl_curl_ecc', 2, 5, 5)]],
-    primary: { push: 'diamond_pushup', legs: 'squat', back: 'back_widow', posterior: 'long_lever_sl_bridge', core: 'plank' },
-  },
-];
-
-/** The ankle check decides the single-leg path from Level 5. */
-export function legsMain(level: number, branch: 'pistol' | 'shrimp'): string {
-  if (level >= 6) return branch === 'pistol' ? 'pistol' : 'shrimp_intermediate';
-  return branch === 'pistol' ? 'wall_pistol_full' : 'shrimp_beginner';
-}
-
-// ---------- Warm-up and cool-down (timed steps) ----------
+// ---------- Warm-up, finisher, cool-down, mobility day ----------
 
 export interface TimedStep {
   ex: string;
   seconds: number;
-  label?: string; // e.g. "×6" or "fingers forward then back"
+  label?: string;
 }
 
-export const WARMUP_UPPER: TimedStep[] = [
-  { ex: 'march', seconds: 45 },
-  { ex: 'cat_cow', seconds: 20, label: '×6' },
-  { ex: 'wrist_rocks', seconds: 20, label: '×8 fingers forward, ×8 fingers back' },
-  { ex: 'wall_slide', seconds: 20, label: '×6' },
-  { ex: 'scap_pushup', seconds: 20, label: '×8 (wall or floor)' },
-  { ex: 'dead_bug', seconds: 25, label: 'slow, alternate sides' },
+/** 3 min, 30 s each, no rest (Gritty Soldier / Rowan Row warm-ups). */
+export const WARMUP: TimedStep[] = [
+  { ex: 'march_arms', seconds: 30 },
+  { ex: 'jumping_jacks', seconds: 30 },
+  { ex: 'knee_drives', seconds: 30 },
+  { ex: 'squat_reach', seconds: 30 },
+  { ex: 'lunge_reach', seconds: 30, label: 'alternate legs' },
+  { ex: 'inchworm', seconds: 30 },
 ];
 
-export const WARMUP_LOWER: TimedStep[] = [
-  { ex: 'march', seconds: 45 },
-  { ex: 'cat_cow', seconds: 20, label: '×6' },
-  { ex: 'leg_swings', seconds: 20, label: '×6 each leg' },
-  { ex: 'ankle_rocks', seconds: 20, label: '×8 each leg' },
-  { ex: 'glute_bridge', seconds: 20, label: '×8' },
-  { ex: 'squat_sky_reach', seconds: 25, label: '×5–10' },
-];
-
-export const WARMUP_EASY: TimedStep[] = [
-  { ex: 'march', seconds: 40 },
-  { ex: 'cat_cow', seconds: 25, label: '×6' },
-  { ex: 'wrist_rocks', seconds: 25, label: '×8 each direction' },
-  { ex: 'ankle_rocks', seconds: 30, label: '×8 each leg' },
-];
-
-export const COOLDOWN_UPPER: TimedStep[] = [
-  { ex: 'breathing', seconds: 30 },
-  { ex: 'chest_stretch_wall', seconds: 30, label: 'left side' },
-  { ex: 'chest_stretch_wall', seconds: 30, label: 'right side' },
+/** 3 min, 30 s each (Rowan Row post-workout stretch). */
+export const COOLDOWN: TimedStep[] = [
   { ex: 'childs_pose', seconds: 30 },
+  { ex: 'cobra_stretch', seconds: 30 },
+  { ex: 'spinal_twist', seconds: 30, label: 'switch sides halfway' },
+  { ex: 'figure4', seconds: 30, label: 'switch sides halfway' },
+  { ex: 'quad_stretch', seconds: 30, label: 'switch sides halfway' },
+  { ex: 'hamstring_stretch', seconds: 30 },
 ];
 
-export const COOLDOWN_LOWER: TimedStep[] = [
-  { ex: 'breathing', seconds: 30 },
-  { ex: 'hip_flexor_stretch', seconds: 30, label: 'left side' },
-  { ex: 'hip_flexor_stretch', seconds: 30, label: 'right side' },
-  { ex: 'hamstring_stretch', seconds: 30, label: '15 s each leg' },
-];
-
+/** Day 7 when no test is due: Rowan Row's dynamic warm-up flow + full stretch, ≈ 13 min. */
 export const MOBILITY_DAY: TimedStep[] = [
-  { ex: 'couch_stretch', seconds: 40, label: 'left side' },
-  { ex: 'couch_stretch', seconds: 40, label: 'right side' },
-  { ex: 'pike_stretch', seconds: 45 },
-  { ex: 'open_books', seconds: 40, label: '×8 each side' },
-  { ex: 'wall_shoulder_flexion', seconds: 30 },
-  { ex: 'knee_to_wall_hold', seconds: 30, label: 'left side' },
-  { ex: 'knee_to_wall_hold', seconds: 30, label: 'right side' },
+  { ex: 'march_arms', seconds: 45 },
+  { ex: 'arm_circles', seconds: 45 },
+  { ex: 'torso_twists', seconds: 45 },
+  { ex: 'cat_cow', seconds: 45 },
+  { ex: 'leg_swings', seconds: 60, label: 'switch legs halfway' },
+  { ex: 'squat_reach', seconds: 45 },
+  { ex: 'inchworm', seconds: 45 },
   { ex: 'deep_squat_hold', seconds: 45 },
-  { ex: 'wrist_rocks', seconds: 30 },
-  { ex: 'couch_stretch', seconds: 40, label: 'left side, round 2' },
-  { ex: 'couch_stretch', seconds: 40, label: 'right side, round 2' },
-  { ex: 'pike_stretch', seconds: 45, label: 'round 2' },
-  { ex: 'deep_squat_hold', seconds: 45, label: 'round 2' },
+  { ex: 'childs_pose', seconds: 45 },
+  { ex: 'cobra_stretch', seconds: 45 },
+  { ex: 'spinal_twist', seconds: 60, label: 'switch sides halfway' },
+  { ex: 'figure4', seconds: 60, label: 'switch sides halfway' },
+  { ex: 'quad_stretch', seconds: 60, label: 'switch sides halfway' },
+  { ex: 'hamstring_stretch', seconds: 45 },
   { ex: 'breathing', seconds: 60 },
 ];
 
-export const EASY_BACK_COOLDOWN: TimedStep[] = [
-  { ex: 'cat_cow', seconds: 30, label: 'slow' },
-  { ex: 'deep_squat_hold', seconds: 30, label: 'hands on wall if needed' },
-  { ex: 'deep_squat_hold', seconds: 30, label: 'round 2' },
-  { ex: 'breathing', seconds: 30 },
-];
-
-export const REST_SECONDS = 40; // 30–60 s between circuit stations (report); each exercise still gets 2+ min before its next set
+/** Finisher: max-rep burpee burnout (Gritty Soldier). Tier 1 gets 30 s. */
+export const FINISHER_FAMILY = 'burpee';
+export const finisherSeconds = (tier: number) => (tier <= 1 ? 30 : 60);

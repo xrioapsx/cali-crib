@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'CaliCrib',
         short_name: 'CaliCrib',
-        description: 'Daily floor-and-wall calisthenics, from zero to solid fundamentals.',
+        description: 'Daily military calisthenics at home — no equipment, four tiers, military-style tests.',
         theme_color: '#0b0d10',
         background_color: '#0b0d10',
         display: 'standalone',

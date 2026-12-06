@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { EXERCISE_LIST, PATTERN_LABEL, ex, type Pattern } from '../data/exercises';
-import { LEVELS } from '../data/program';
+import { FAMILIES, TIERS } from '../data/program';
 import { Figure } from '../figure/Figure';
 
-const ORDER: Pattern[] = ['push', 'back', 'legs', 'posterior', 'core', 'mobility'];
+const ORDER: Pattern[] = ['push', 'legs', 'back', 'core', 'cardio', 'mobility'];
 
 function levelsUsing(id: string): number[] {
-  return LEVELS.filter((L) => [...L.upperA, ...L.upperB, ...L.lowerA, ...L.lowerB].flat().some((rx) => rx.ex === id)).map((L) => L.n);
+  return TIERS.filter((T) => Object.values(FAMILIES).some((f) => f[T.n - 1] === id)).map((T) => T.n);
 }
 
 export function Library({ onOpen }: { onOpen: (id: string) => void }) {
@@ -28,7 +28,7 @@ export function Library({ onOpen }: { onOpen: (id: string) => void }) {
       {filter === 'back' && (
         <div className="notice small">
           <b>Honest note:</b> with only a floor and wall, no exercise properly trains the lats or biceps. These moves build shoulder-blade control
-          and upper-back endurance, which supports shoulder health and balances your pushing. A doorway pull-up bar is the single best optional upgrade.
+          and upper-back endurance, which supports posture and balances all the pushing. A pull-up bar is the best optional upgrade.
         </div>
       )}
       <div className="card">
@@ -41,7 +41,7 @@ export function Library({ onOpen }: { onOpen: (id: string) => void }) {
                   <Figure anim={e.anim} size="sm" paused />
                   <div className="grow">
                     <div style={{ fontWeight: 700 }}>{e.name}</div>
-                    <div className="muted small">{lv.length ? `Level ${lv.join(', ')}` : 'Warm-up / mobility'}{e.optional ? ' · optional' : ''}</div>
+                    <div className="muted small">{lv.length ? `Tier ${lv.join(', ')}` : 'Warm-up, stretch or test'}</div>
                   </div>
                   <span className="muted">›</span>
                 </button>
@@ -67,9 +67,8 @@ export function ExerciseDetail({ id, onClose }: { id: string; onClose: () => voi
         <h1 className="title">{e.name}</h1>
         <div className="row wrap">
           <span className="chip">{e.mode === 'hold' ? 'Timed hold' : 'Reps'}{e.perSide ? ' · each side' : ''}</span>
-          {levelsUsing(e.id).map((n) => <span key={n} className="chip accent">Level {n}</span>)}
+          {levelsUsing(e.id).map((n) => <span key={n} className="chip accent">Tier {n}</span>)}
         </div>
-        {e.optional && <div className="notice small">{e.optional}</div>}
         <div className="card">
           <b>How to do it</b>
           <ul className="cue-list">{e.cues.map((c) => <li key={c}>{c}</li>)}</ul>

@@ -42,10 +42,10 @@ export function Onboarding({ onPlacement }: { onPlacement: () => void }) {
           <Figure anim="pushup" size="lg" />
         </div>
         <div className="eyebrow">CaliCrib · home calisthenics</div>
-        <h1 className="title">From zero to solid fundamentals. Floor and wall only.</h1>
+        <h1 className="title">Military calisthenics at home. No equipment.</h1>
         <p className="muted">
-          A research-based program: short daily sessions of 10–20 minutes, six levels, and you only move up by passing a level test.
-          Four hard days a week, plus easy mobility days so the habit stays daily without wearing you out.
+          Daily 19-minute interval sessions in the style of Gritty Soldier, Rowan Row and Fitness BeeZee. Four tiers — Recruit, Trooper,
+          Ranger, Commando — and you move up by passing military-style tests.
         </p>
         <div className="grow" />
         <button className="btn primary block" onClick={() => setStep(1)}>Get started</button>
@@ -94,20 +94,20 @@ export function Onboarding({ onPlacement }: { onPlacement: () => void }) {
 
   return (
     <div className="screen full">
-      <div className="eyebrow">Step 3 of 3 · Starting level</div>
+      <div className="eyebrow">Step 3 of 3 · Starting tier</div>
       <h1 className="title">Where do you start?</h1>
       <button className="card tap" onClick={() => finish(true)}>
         <div className="row between"><b>Take the placement test</b><span className="chip accent">Recommended</span></div>
         <p className="muted small">
-          Try the Level 1 test. Pass every part and you move on to the Level 2 test, and so on. You start at the highest level you fully pass.
-          Takes 15–40 minutes depending on how far you get.
+          Four tests: hand-release push-ups (2 min), plank hold, air squats (1 min) and superman hold. You start in the highest tier
+          whose targets you meet. Takes about 15 minutes.
         </p>
       </button>
       <button className="card tap" onClick={() => finish(false)}>
-        <b>Start at Level 1</b>
-        <p className="muted small">Begin with wall push-ups, assisted squats and bridges. Best if you are brand new or returning after a long break.</p>
+        <b>Start as a Recruit (Tier 1)</b>
+        <p className="muted small">30 s work / 30 s rest with the easiest versions. Best if you are new or returning after a long break.</p>
       </button>
-      <p className="muted small">Either way, your first week is one easy set per exercise. A small first dose protects you from heavy soreness later.</p>
+      <p className="muted small">Either way, go at a pace you can keep for the first week — some soreness is normal at the start.</p>
     </div>
   );
 }

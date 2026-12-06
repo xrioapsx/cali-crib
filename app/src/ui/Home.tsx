@@ -1,7 +1,7 @@
 import { ex } from '../data/exercises';
-import { LEVELS, ROTATION, SESSION_TITLE } from '../data/program';
+import { ROTATION, SESSION_LETTER, SESSION_TITLE, tierOf } from '../data/program';
 import { buildSession, type BuiltSession } from '../data/session';
-import { gateFor } from '../data/tests';
+import { TESTS } from '../data/tests';
 import { Figure } from '../figure/Figure';
 import {
   MIN_DAYS_AT_LEVEL,
@@ -9,6 +9,7 @@ import {
   doneToday,
   gatePassed,
   gateProgress,
+  itemPassed,
   itemRetryIn,
   nextKind,
   rotationDay,
@@ -21,19 +22,19 @@ import {
 export function todaysSession(s: AppState): BuiltSession {
   const k = nextKind(s);
   if (k !== 'day7') return buildSession(s, k);
-  const gate = gateFor(s.level);
   const attemptable =
     testsUnlocked(s) &&
+    !s.advancedBadge &&
     !gatePassed(s) &&
-    gate.groups.some((g) => g.items.some((i) => !s.banked[i.id] && itemRetryIn(s, i.id) === 0));
-  return buildSession(s, attemptable ? 'test' : 'light');
+    TESTS.some((t) => !itemPassed(s, t.id) && itemRetryIn(s, t.id) === 0);
+  return buildSession(s, attemptable ? 'test' : 'mobility');
 }
 
 const fmtMin = (sec: number) => `${Math.round(sec / 60)} min`;
 
-export function Home({ onStart, onOpenExercise, onAnkle, onTests }: { onStart: (b: BuiltSession) => void; onOpenExercise: (id: string) => void; onAnkle: () => void; onTests: () => void }) {
+export function Home({ onStart, onOpenExercise, onTests }: { onStart: (b: BuiltSession) => void; onOpenExercise: (id: string) => void; onTests: () => void }) {
   const s = useAppState();
-  const L = LEVELS[s.level - 1];
+  const T = tierOf(s.level);
   const session = todaysSession(s);
   const day = rotationDay(s);
   const st = streak(s);
@@ -65,11 +66,9 @@ export function Home({ onStart, onOpenExercise, onAnkle, onTests }: { onStart: (
           <h2 className="title" style={{ fontSize: 26 }}>{session.title}</h2>
           <p className="muted small" style={{ marginTop: 6 }}>{session.blurb}</p>
         </div>
-        {session.onRamp && (
+        {session.kind !== 'mobility' && session.kind !== 'test' && (
           <div className="notice info small">
-            {session.onRamp === 1
-              ? 'Week 1 on-ramp: one easy set per exercise, at the bottom of each range. This protects you from heavy soreness.'
-              : 'Week 2 on-ramp: two sets per exercise, still leaving 3–4 reps in reserve.'}
+            Tier {T.n} · {T.name}: {session.work} s work / {session.rest} s rest, 12 exercises in 3 blocks, then a burpee finisher.
           </div>
         )}
         {session.exercises.length > 0 && (
@@ -82,7 +81,7 @@ export function Home({ onStart, onOpenExercise, onAnkle, onTests }: { onStart: (
                     <Figure anim={e.anim} size="sm" paused />
                     <div className="grow">
                       <div style={{ fontWeight: 700 }}>{e.name}</div>
-                      <div className="muted small">{x.text}</div>
+                      <div className="muted small">{x.block ? `${x.block} · ` : ''}{x.text}</div>
                     </div>
                   </button>
                 </div>
@@ -90,7 +89,7 @@ export function Home({ onStart, onOpenExercise, onAnkle, onTests }: { onStart: (
             })}
           </div>
         )}
-        {session.kind === 'test' && <p className="small">Warm up, then attempt your open level-test items.</p>}
+        {session.kind === 'test' && <p className="small">Warm up, then attempt your open tier tests.</p>}
         {already && <p className="muted small">You've already trained today ✓ — this is tomorrow's session. Rest is part of the plan, but you can start it now if you want.</p>}
         <button className="btn primary block" onClick={() => onStart(session)}>{already ? 'Start anyway' : 'Start session'}</button>
         <p className="muted small">Includes warm-up and cool-down.</p>
@@ -100,33 +99,27 @@ export function Home({ onStart, onOpenExercise, onAnkle, onTests }: { onStart: (
         <div className="row between"><b>This week</b><span className="muted small">{weekDone}/7 done</span></div>
         <div className="week">
           {ROTATION.map((k, i) => (
-            <div key={k} className={`d ${i < weekDone ? 'done' : ''} ${i === weekDone ? 'now' : ''} ${k.startsWith('easy') ? 'easy' : ''}`} title={SESSION_TITLE[k]}>
-              {i < weekDone ? '✓' : k === 'day7' ? 'T' : k.startsWith('easy') ? 'E' : k.startsWith('upper') ? 'U' : 'L'}
+            <div key={k} className={`d ${i < weekDone ? 'done' : ''} ${i === weekDone ? 'now' : ''} ${k === 'day7' ? 'easy' : ''}`} title={SESSION_TITLE[k]}>
+              {i < weekDone ? '✓' : SESSION_LETTER[k]}
             </div>
           ))}
         </div>
-        <p className="muted small">U = upper, L = lower (hard days) · E = easy · T = test/light. Missed a day? Just continue — the rotation waits for you.</p>
+        <p className="muted small">F = full body · L = legs & core · P = push & core · C = cardio · B = back & core · S = stretch or test day. Missed a day? Just continue — the rotation waits for you.</p>
       </div>
 
       <button className="card tap" onClick={onTests}>
         <div className="row">
           <div className="badge-level">{s.level}</div>
           <div className="grow">
-            <div className="eyebrow">Level {s.level}</div>
-            <b>{L.name}</b>
-            <p className="muted small">{L.summary}</p>
+            <div className="eyebrow">Tier {s.level} of 4</div>
+            <b>{T.name}{s.advancedBadge ? ' 🏅' : ''}</b>
+            <p className="muted small">{T.summary}</p>
           </div>
         </div>
-        <div className="row between small"><span>Level test: {passed}/{total} patterns</span><span className="muted">{testsUnlocked(s) ? 'Tests open' : `Opens in ${MIN_DAYS_AT_LEVEL - dl}d`}</span></div>
+        <div className="row between small"><span>Tier test: {passed}/{total} passed</span><span className="muted">{testsUnlocked(s) ? 'Tests open' : `Opens in ${MIN_DAYS_AT_LEVEL - dl}d`}</span></div>
         <div className="progressbar"><div style={{ width: `${(passed / total) * 100}%` }} /></div>
       </button>
 
-      {s.level >= 4 && !s.ankle && (
-        <button className="card tap" onClick={onAnkle}>
-          <b>Ankle check (2 min)</b>
-          <p className="muted small">A knee-to-wall test decides your single-leg path from Level 5: pistol squats or shrimp squats.</p>
-        </button>
-      )}
     </div>
   );
 }

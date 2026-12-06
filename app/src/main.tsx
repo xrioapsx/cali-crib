@@ -29,14 +29,14 @@ import { buildSession } from './data/session.ts';
 
 // Dev-only illustration gallery: open /?gallery
 const gallery = import.meta.env.DEV && new URLSearchParams(location.search).has('gallery');
-// Dev-only workout player preview without signing in: open /?player=upperA (any session kind)
+// Dev-only workout player preview without signing in: open /?player=fullA (any session kind)
 const playerKind = import.meta.env.DEV ? new URLSearchParams(location.search).get('player') : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {playerKind ? (
       <Player
-        session={buildSession({ ...fresh(), onboarded: true, level: 2 }, playerKind as Parameters<typeof buildSession>[1])}
+        session={buildSession({ ...fresh(), onboarded: true, level: Number(new URLSearchParams(location.search).get("tier") ?? 2) }, playerKind as Parameters<typeof buildSession>[1])}
         onExit={() => location.reload()}
         onFinish={() => location.reload()}
       />

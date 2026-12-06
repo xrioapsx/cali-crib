@@ -1,37 +1,39 @@
 import { useSyncExternalStore } from 'react';
-import { ROTATION, type SessionKind } from '../data/program';
-import { GATES, gateFor, type GateGroup, type TestItem } from '../data/tests';
+import { MAX_TIER, ROTATION, type AnyKind, type SessionKind } from '../data/program';
+import { GATES, TESTS, gateFor, type TestId } from '../data/tests';
 
 export interface SessionLog {
   at: string; // ISO timestamp
-  kind: SessionKind | 'light' | 'test';
-  level: number;
+  kind: AnyKind;
+  level: number; // tier at the time
   seconds: number;
 }
 
 export interface Attempt {
   at: string;
-  result: number; // reps / seconds / cm (ankle: min side)
-  passed: boolean;
-  note?: string;
+  tier: number;
+  result: number; // reps or seconds
+  formOk: boolean;
+  passed: boolean; // met the target of the tier's gate with good form
 }
 
+/** Version 2 = military calisthenics program. Older saved progress is ignored (user decision). */
+export const STATE_VERSION = 2;
+
 export interface AppState {
-  version: 1;
+  version: 2;
   onboarded: boolean;
   name: string;
   screening: { at: string; anyYes: boolean } | null;
-  level: number;
+  level: number; // tier 1–4
   levelStartedAt: string;
   programStartedAt: string;
   sessionsCompleted: number;
   history: SessionLog[];
-  banked: Record<string, Attempt>;
-  attempts: Record<string, Attempt[]>;
-  ankle: { left: number; right: number; at: string } | null;
-  branch: 'pistol' | 'shrimp';
+  banked: Record<string, Attempt>; // key `${tier}:${testId}`
+  attempts: Record<string, Attempt[]>; // key testId
   levelHistory: { level: number; at: string; via: 'start' | 'placement' | 'test' }[];
-  advancedBadge: string | null;
+  advancedBadge: string | null; // Commando badge
   placementDone: boolean;
   sound: boolean;
 }
@@ -42,7 +44,7 @@ export const userKey = (uid: string) => `calicrib.v1:${uid}`;
 export const fresh = (): AppState => {
   const now = new Date().toISOString();
   return {
-    version: 1,
+    version: 2,
     onboarded: false,
     name: '',
     screening: null,
@@ -53,8 +55,6 @@ export const fresh = (): AppState => {
     history: [],
     banked: {},
     attempts: {},
-    ankle: null,
-    branch: 'pistol',
     levelHistory: [],
     advancedBadge: null,
     placementDone: false,
@@ -65,7 +65,10 @@ export const fresh = (): AppState => {
 export function readLocal(key: string): AppState | null {
   try {
     const raw = localStorage.getItem(key);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.version === STATE_VERSION) return { ...fresh(), ...parsed };
+    }
   } catch {
     /* storage unavailable */
   }
@@ -149,13 +152,6 @@ export function rotationDay(s: AppState) {
   return (s.sessionsCompleted % 7) + 1;
 }
 
-/** Week-1 / week-2 on-ramp, by sessions completed since start. */
-export function onRampSets(s: AppState): number | null {
-  if (s.sessionsCompleted < 7) return 1;
-  if (s.sessionsCompleted < 14) return 2;
-  return null;
-}
-
 export function doneToday(s: AppState) {
   const today = dayKey(new Date());
   return s.history.some((h) => dayKey(h.at) === today);
@@ -176,7 +172,9 @@ export function streak(s: AppState): number {
 }
 
 export const MIN_DAYS_AT_LEVEL = 14;
-export const RETRY_DAYS = 14;
+export const RETRY_DAYS = 7;
+
+export const bankKey = (tier: number, id: TestId) => `${tier}:${id}`;
 
 export function daysAtLevel(s: AppState) {
   return daysBetween(s.levelStartedAt);
@@ -186,64 +184,68 @@ export function testsUnlocked(s: AppState) {
   return daysAtLevel(s) >= MIN_DAYS_AT_LEVEL;
 }
 
-export function itemRetryIn(s: AppState, id: string): number {
-  const list = s.attempts[id];
-  if (!list?.length) return 0;
-  const last = list[list.length - 1];
-  if (last.passed) return 0;
-  return Math.max(0, RETRY_DAYS - daysBetween(last.at));
+export function itemPassed(s: AppState, id: TestId, tier = s.level) {
+  return !!s.banked[bankKey(tier, id)];
 }
 
-export function groupPassed(s: AppState, g: GateGroup) {
-  const all = (items: TestItem[]) => items.every((i) => !!s.banked[i.id]);
-  return all(g.items) || (!!g.alt && all(g.alt.items));
+/** Days until a failed item can be tried again at the current tier (0 = now). */
+export function itemRetryIn(s: AppState, id: TestId): number {
+  const list = (s.attempts[id] ?? []).filter((a) => a.tier === s.level);
+  const last = list[list.length - 1];
+  if (!last || last.passed || itemPassed(s, id)) return 0;
+  return Math.max(0, RETRY_DAYS - daysBetween(last.at));
 }
 
 export function gateProgress(s: AppState) {
   const gate = gateFor(s.level);
-  const passed = gate.groups.filter((g) => groupPassed(s, g)).length;
-  return { gate, passed, total: gate.groups.length };
+  const passed = TESTS.filter((t) => itemPassed(s, t.id)).length;
+  return { gate, passed, total: TESTS.length };
 }
 
 export function gatePassed(s: AppState) {
-  const gate = gateFor(s.level);
-  return gate.groups.every((g) => groupPassed(s, g));
+  return TESTS.every((t) => itemPassed(s, t.id));
 }
 
-/** Record a test attempt; bank on pass; level up if the whole gate is passed. Returns true if levelled up. */
-export function recordAttempt(id: string, result: number, passed: boolean, via: 'placement' | 'test' = 'test'): boolean {
-  let levelled = false;
+export function badgeEarned(s: AppState) {
+  return !!s.advancedBadge;
+}
+
+/**
+ * Record a test attempt. Banks the item for the current tier if it meets the target with good form, and
+ * moves up a tier when all four items are banked. In placement, results also count toward the next tiers
+ * (one strong attempt can place you several tiers up). Returns how many tiers you moved (badge counts as 1).
+ */
+export function recordAttempt(id: TestId, result: number, formOk: boolean, placement: boolean): number {
+  let moved = 0;
   setState((s) => {
     const at = new Date().toISOString();
-    const a: Attempt = { at, result, passed };
-    const next: AppState = {
+    const target = gateFor(s.level).targets[id];
+    const a: Attempt = { at, tier: s.level, result, formOk, passed: formOk && result >= target };
+    let next: AppState = {
       ...s,
       attempts: { ...s.attempts, [id]: [...(s.attempts[id] ?? []), a] },
-      banked: passed ? { ...s.banked, [id]: a } : s.banked,
+      banked: a.passed ? { ...s.banked, [bankKey(s.level, id)]: a } : s.banked,
     };
-    if (gatePassed(next)) {
-      levelled = true;
-      if (next.level >= 6) {
-        next.advancedBadge = next.advancedBadge ?? at;
-      } else {
-        next.level = next.level + 1;
-        next.levelStartedAt = at;
-        next.levelHistory = [...next.levelHistory, { level: next.level, at, via }];
+    // level up (and in placement, keep cascading with the best results from this placement)
+    for (let guard = 0; guard < GATES.length && gatePassed(next) && !next.advancedBadge; guard++) {
+      moved++;
+      if (next.level >= MAX_TIER) {
+        next = { ...next, advancedBadge: at };
+        break;
       }
+      const tier = next.level + 1;
+      next = { ...next, level: tier, levelStartedAt: at, levelHistory: [...next.levelHistory, { level: tier, at, via: placement ? 'placement' : 'test' }] };
+      if (!placement) break;
+      const banked = { ...next.banked };
+      for (const t of TESTS) {
+        const best = (next.attempts[t.id] ?? []).filter((x) => x.formOk).reduce((m, x) => Math.max(m, x.result), -1);
+        if (best >= gateFor(tier).targets[t.id]) banked[bankKey(tier, t.id)] = { at, tier, result: best, formOk: true, passed: true };
+      }
+      next = { ...next, banked };
     }
     return next;
   });
-  return levelled;
-}
-
-export function recordAnkle(left: number, right: number) {
-  const pass = Math.min(left, right) >= 10 && Math.abs(left - right) < 1.5;
-  setState((s) => ({
-    ...s,
-    ankle: { left, right, at: new Date().toISOString() },
-    branch: pass ? 'pistol' : 'shrimp',
-  }));
-  return pass;
+  return moved;
 }
 
 export function completeSession(kind: SessionLog['kind'], seconds: number) {
@@ -252,8 +254,4 @@ export function completeSession(kind: SessionLog['kind'], seconds: number) {
     sessionsCompleted: s.sessionsCompleted + 1,
     history: [...s.history, { at: new Date().toISOString(), kind, level: s.level, seconds }],
   }));
-}
-
-export function allGates() {
-  return GATES;
 }

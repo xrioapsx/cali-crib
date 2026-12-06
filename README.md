@@ -1,10 +1,10 @@
 # CaliCrib
 
-A phone-first web app (installable PWA) for daily floor-and-wall calisthenics, from zero experience to solid fundamentals.
+A phone-first web app (installable PWA) for daily military-style calisthenics at home, with no equipment.
 
-- **Program:** 6 levels, a 7-day rotation (4 hard days, 2 easy days, 1 test/light day), 10–20 minute sessions with built-in warm-up and cool-down.
-- **Progression:** you move up a level only by passing a level test (honor system + form checklist, 80 bpm metronome for push-ups, stopwatch for holds). Tests open after 14 days at a level; passed items are kept.
-- **Research:** `reports/Home calisthenics beginner progression.md` (sources and notes in `research_notes/`).
+- **Program:** rebuilt from Gritty Soldier, Rowan Row and Fitness BeeZee workouts. 4 tiers (Recruit 30/30, Trooper 40/20, Ranger 45/15, Commando 50/10 s work/rest), a 7-day rotation (full body, legs & core, push & core, cardio, back & core, full body, stretch/test day), ≈19-minute sessions: warm-up → 12 one-minute slots → burpee finisher → stretch.
+- **Progression:** you move up a tier only by passing four military-style tests (hand-release push-ups in 2 min, plank hold, air squats in 1 min, superman hold), anchored to the US Army Fitness Test. Honor system + form checklist. Tests open after 14 days in a tier; passed tests are kept; failed ones can be retried after 7 days.
+- **Program write-up:** `reports/Military calisthenics program.md`. (The earlier research-based program is in `reports/Home calisthenics beginner progression.md`.)
 - **Data:** sign in with Google; progress is saved to Firebase (Firestore, `users/{uid}`) and kept offline on each device. If two devices disagree, the further-along progress wins and session logs are merged. `firestore.rules` lets each user read and write only their own document.
 
 ## Run it
@@ -23,8 +23,8 @@ The old address https://xrioapsx.github.io/cali-crib/ now serves only `pages-red
 
 ## Where things live
 
-- `app/src/data/program.ts` — levels, sessions, warm-up/cool-down
-- `app/src/data/tests.ts` — level-test gates and valid-rep rules
+- `app/src/data/program.ts` — tiers, exercise families, weekly workouts, warm-up/cool-down
+- `app/src/data/tests.ts` — tier-test targets and standards
 - `app/src/data/exercises.ts` — exercise library (cues, mistakes, easier/harder)
 - `app/src/cloud/` — Firebase sign-in and sync (merge rule in `sync.ts`)
 - `app/src/figure/poses.ts` — stick-figure poses for the animated illustrations

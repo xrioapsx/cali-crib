@@ -39,9 +39,9 @@ export function SignIn() {
         <Figure anim="pushup" size="lg" />
       </div>
       <div className="eyebrow">CaliCrib · home calisthenics</div>
-      <h1 className="title">From zero to solid fundamentals. Floor and wall only.</h1>
+      <h1 className="title">Military calisthenics at home. No equipment.</h1>
       <p className="muted">
-        Sign in with Google so your level, tests and streak are saved to your account — switch phones or clear your browser and pick up exactly where you left off.
+        Sign in with Google so your tier, tests and streak are saved to your account — switch phones or clear your browser and pick up exactly where you left off.
       </p>
       <div className="grow" />
       {!firebaseConfigured && <div className="notice">Cloud saving isn't set up yet (missing Firebase config).</div>}

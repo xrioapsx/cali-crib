@@ -4,6 +4,7 @@ import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { fb } from './firebase';
 import {
   LEGACY_KEY,
+  STATE_VERSION,
   fresh,
   getState,
   readLocal,
@@ -63,14 +64,12 @@ export function mergeStates(local: AppState | null, cloud: AppState | null): App
   for (const id of new Set([...Object.keys(local.attempts), ...Object.keys(cloud.attempts)])) {
     attempts[id] = byAt([...(local.attempts[id] ?? []), ...(cloud.attempts[id] ?? [])]);
   }
-  const ankles = [local.ankle, cloud.ankle].filter(Boolean) as NonNullable<AppState['ankle']>[];
   return {
     ...primary,
     history: byAt([...local.history, ...cloud.history]),
     levelHistory: byAt([...local.levelHistory, ...cloud.levelHistory]),
     attempts,
     banked: { ...other.banked, ...primary.banked },
-    ankle: primary.ankle ?? ankles.sort((p, q) => q.at.localeCompare(p.at))[0] ?? null,
     advancedBadge: primary.advancedBadge ?? other.advancedBadge,
   };
 }
@@ -91,7 +90,10 @@ async function pull(): Promise<AppState | null> {
   const f = fb();
   if (!f || !uid) return null;
   const snap = await getDoc(doc(f.db, 'users', uid));
-  return snap.exists() ? ({ ...fresh(), ...(snap.data().state as AppState) }) : null;
+  if (!snap.exists()) return null;
+  const st = snap.data().state as AppState | undefined;
+  // progress from the old program (version 1) is ignored: the new program starts fresh
+  return st?.version === STATE_VERSION ? { ...fresh(), ...st } : null;
 }
 
 async function push() {

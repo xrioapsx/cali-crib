@@ -4,7 +4,6 @@ import { watchAuth } from './cloud/firebase';
 import { startSync, useSyncStatus } from './cloud/sync';
 import { Loading, SignIn } from './ui/SignIn';
 import { buildSession, type BuiltSession } from './data/session';
-import { GATES } from './data/tests';
 import { completeSession, setState, useAppState } from './state/store';
 import { Home } from './ui/Home';
 import { ExerciseDetail, Library } from './ui/Library';
@@ -12,7 +11,7 @@ import { More } from './ui/More';
 import { Onboarding } from './ui/Onboarding';
 import { Player } from './ui/Player';
 import { Progress } from './ui/Progress';
-import { TestRunner, Tests } from './ui/Tests';
+import { Tests } from './ui/Tests';
 
 type Tab = 'home' | 'tests' | 'library' | 'progress' | 'more';
 
@@ -31,7 +30,6 @@ export default function App() {
   const [session, setSession] = useState<{ b: BuiltSession; counts: boolean } | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const [placement, setPlacement] = useState(false);
-  const [ankle, setAnkle] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = still checking
   const sync = useSyncStatus();
 
@@ -76,18 +74,12 @@ export default function App() {
 
   if (detail) return <div className="app"><ExerciseDetail id={detail} onClose={() => setDetail(null)} /></div>;
 
-  if (ankle) {
-    const item = GATES[4].groups.find((g) => g.pattern === 'legs')!.items.find((i) => i.kind === 'ankle')!;
-    return <div className="app"><TestRunner item={item} placement onClose={() => setAnkle(false)} /></div>;
-  }
-
   return (
     <div className="app">
       {tab === 'home' && (
         <Home
           onStart={(b) => setSession({ b, counts: true })}
           onOpenExercise={setDetail}
-          onAnkle={() => setAnkle(true)}
           onTests={() => setTab('tests')}
         />
       )}

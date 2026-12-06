@@ -45,6 +45,12 @@ export function beep(freq = 880, ms = 120, vol = 0.25, force = false) {
 
 export const cue = {
   tick: () => beep(660, 70, 0.15),
+  /** Final countdown, n = 5 … 1 seconds left: each beep higher and louder, so you can hear the end coming. */
+  final: (n: number) => {
+    const k = 5 - Math.max(1, Math.min(5, n)); // 0 at 5 s left … 4 at 1 s left
+    beep(620 + k * 110, 150, 0.22 + k * 0.05);
+    vibrate(k === 4 ? 120 : 40);
+  },
   go: () => beep(990, 220, 0.3),
   done: () => {
     beep(784, 140, 0.3);

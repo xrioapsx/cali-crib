@@ -4,7 +4,8 @@ import { ex } from '../data/exercises';
 import { Figure } from '../figure/Figure';
 import { cue, keepAwake, unlockAudio, vibrate } from '../lib/audio';
 
-const READY = 5; // get-into-position countdown before holds
+const READY = 5; // get-into-position countdown before holds (after Start is tapped)
+const FINAL = 5; // last seconds of a timer get the rising final-countdown beeps
 
 function fmt(sec: number) {
   const s = Math.max(0, Math.round(sec));
@@ -60,7 +61,10 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
   const [finished, setFinished] = useState(false);
   const startedAt = useRef(performance.now());
   const st: Step | undefined = steps[i];
-  const elapsed = useStepClock(i, paused || finished);
+  // Exercise timers (timed moves and holds) wait for the Start button; rests run on their own.
+  const needsStart = !!st && (st.type === 'timed' || (st.type === 'work' && st.mode === 'hold'));
+  const [started, setStarted] = useState(false);
+  const elapsed = useStepClock(i, paused || finished || (needsStart && !started));
   const beeped = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -73,7 +77,14 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
   useEffect(() => {
     beeped.current = new Set();
     setExtra(0);
+    setStarted(false);
   }, [i]);
+
+  const start = () => {
+    unlockAudio();
+    setPaused(false);
+    setStarted(true);
+  };
 
   const [totalSecs, setTotalSecs] = useState(0);
   const next = () => {
@@ -101,7 +112,7 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
     if (st.type === 'timed' || st.type === 'rest') {
       const total = st.seconds + (st.type === 'rest' ? extra : 0);
       const left = total - elapsed;
-      if (left <= 3.05 && left > 0) once(`c${Math.ceil(left)}`, cue.tick);
+      if (left <= FINAL && left > 0) once(`c${Math.ceil(left)}`, () => cue.final(Math.ceil(left)));
       if (left <= 0) {
         once('end', () => {
           cue.go();
@@ -114,7 +125,9 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
       const held = elapsed - READY;
       if (held < 0 && held > -3.05) once(`r${Math.ceil(-held)}`, cue.tick);
       if (held >= 0) once('start', cue.go);
-      if (held >= st.min) once('min', () => { cue.go(); vibrate(60); });
+      if (held >= st.min && st.max - st.min > FINAL) once('min', () => { cue.go(); vibrate(60); });
+      const left = st.max - held;
+      if (held >= 0 && left <= FINAL && left > 0) once(`c${Math.ceil(left)}`, () => cue.final(Math.ceil(left)));
       if (held >= st.max) {
         once('max', () => { cue.done(); vibrate([60, 40, 60]); });
         next();
@@ -215,12 +228,19 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
           <ul className="cue-list">{e.cues.slice(0, 3).map((c) => <li key={c}>{c}</li>)}</ul>
           <div className="row between">
             <span className="big-target" style={{ fontSize: 44 }}>{fmt(st.seconds - elapsed)}</span>
-            <span className="muted small">auto-advances</span>
+            <span className="muted small">{started ? 'moves on when time is up' : 'tap Start when ready'}</span>
           </div>
         </div>
         <div className="player-bottom">
           <button className="btn ghost" onClick={prev} disabled={i === 0}>Back</button>
-          <button className="btn primary grow" onClick={next}>Next</button>
+          {started ? (
+            <button className="btn primary grow" onClick={next}>Next</button>
+          ) : (
+            <>
+              <button className="btn ghost" onClick={next}>Skip</button>
+              <button className="btn primary grow" onClick={start}>Start</button>
+            </>
+          )}
         </div>
       </div>
     );
@@ -243,7 +263,7 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
           <div className="big-target">{range}<span className="unit">reps{st.perSide ? ' / side' : ''}</span></div>
         ) : (
           <div className="row between">
-            <div className="big-target">{elapsed < READY ? <span className="muted">Ready… {Math.ceil(READY - elapsed)}</span> : fmt(elapsed - READY)}</div>
+            <div className="big-target">{!started ? fmt(0) : elapsed < READY ? <span className="muted">Ready… {Math.ceil(READY - elapsed)}</span> : fmt(elapsed - READY)}</div>
             <div className="muted" style={{ textAlign: 'right' }}>target<br /><b className="accent">{range} s</b></div>
           </div>
         )}
@@ -253,7 +273,7 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
         <ul className="cue-list">{e.cues.map((c) => <li key={c}>{c}</li>)}</ul>
         <p className="muted small">
           {st.mode === 'hold'
-            ? 'End the hold early if your form breaks. Breathe normally.'
+            ? 'Tap Start, then you get 5 seconds to get into position. End the hold early if your form breaks. Breathe normally.'
             : session.onRamp === 1
               ? 'Week 1: easy effort — stop about 4 reps before you would fail.'
               : 'Stop about 2–3 reps before you would fail. Form first.'}
@@ -261,7 +281,14 @@ export function Player({ session, onExit, onFinish, onHandoff }: { session: Buil
       </div>
       <div className="player-bottom">
         <button className="btn ghost" onClick={prev} disabled={i === 0}>Back</button>
-        <button className="btn primary grow" onClick={next}>{st.mode === 'hold' ? 'Stop & next' : 'Done'}</button>
+        {st.mode === 'hold' && !started ? (
+          <>
+            <button className="btn ghost" onClick={next}>Skip</button>
+            <button className="btn primary grow" onClick={start}>Start</button>
+          </>
+        ) : (
+          <button className="btn primary grow" onClick={next}>{st.mode === 'hold' ? 'Stop & next' : 'Done'}</button>
+        )}
       </div>
     </div>
   );

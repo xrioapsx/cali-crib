@@ -6,7 +6,9 @@ import App from './App.tsx';
 import { Figure } from './figure/Figure.tsx';
 import { ANIMS } from './figure/poses.ts';
 
-import { LEGACY_KEY } from './state/store.ts';
+import { LEGACY_KEY, fresh } from './state/store.ts';
+import { Player } from './ui/Player.tsx';
+import { buildSession } from './data/session.ts';
 
 // Progress handed over by the old GitHub Pages address (it forwards here with #import=<base64 JSON>).
 // It is stored as "pre-account" progress, which sign-in merges into the account (keeping the further one).
@@ -27,10 +29,18 @@ import { LEGACY_KEY } from './state/store.ts';
 
 // Dev-only illustration gallery: open /?gallery
 const gallery = import.meta.env.DEV && new URLSearchParams(location.search).has('gallery');
+// Dev-only workout player preview without signing in: open /?player=upperA (any session kind)
+const playerKind = import.meta.env.DEV ? new URLSearchParams(location.search).get('player') : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {gallery ? (
+    {playerKind ? (
+      <Player
+        session={buildSession({ ...fresh(), onboarded: true, level: 2 }, playerKind as Parameters<typeof buildSession>[1])}
+        onExit={() => location.reload()}
+        onFinish={() => location.reload()}
+      />
+    ) : gallery ? (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, padding: 8 }}>
         {Object.keys(ANIMS).slice(+(new URLSearchParams(location.search).get('from') ?? 0), +(new URLSearchParams(location.search).get('from') ?? 0) + 12).flatMap((k) => (['a', 'b'] as const).map((f) => (
           <div key={k + f} style={{ background: '#14181d', borderRadius: 8, padding: 4 }}>

@@ -6,6 +6,8 @@ import { Loading, SignIn } from './ui/SignIn';
 import { buildSession, type BuiltSession } from './data/session';
 import { completeSession, setState, useAppState } from './state/store';
 import { Home } from './ui/Home';
+import { Hub, type Mode } from './ui/Hub';
+import { LogDay, LogStats } from './ui/Log';
 import { ExerciseDetail, Library } from './ui/Library';
 import { More } from './ui/More';
 import { Onboarding } from './ui/Onboarding';
@@ -24,19 +26,25 @@ const ICONS: Record<Tab, React.ReactNode> = {
 };
 const LABELS: Record<Tab, string> = { home: 'Today', tests: 'Tests', library: 'Library', progress: 'Progress', more: 'More' };
 
+// Dev-only: /?devapp runs the app without signing in (progress kept in memory only).
+const DEV_NO_AUTH = import.meta.env.DEV && new URLSearchParams(location.search).has('devapp');
+
 export default function App() {
   const s = useAppState();
+  const [mode, setMode] = useState<Mode | null>(null); // null = start screen with the two main menus
+  const [logTab, setLogTab] = useState<'day' | 'stats'>('day');
   const [tab, setTab] = useState<Tab>('home');
   const [session, setSession] = useState<{ b: BuiltSession; counts: boolean } | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const [placement, setPlacement] = useState(false);
-  const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = still checking
+  const [user, setUser] = useState<User | null | undefined>(DEV_NO_AUTH ? ({ displayName: 'Dev', email: 'dev only', photoURL: null } as User) : undefined); // undefined = still checking
   const sync = useSyncStatus();
 
   useEffect(
     () =>
-      watchAuth((u) => {
+      DEV_NO_AUTH ? undefined : watchAuth((u) => {
         setUser(u);
+        setMode(null);
         setTab('home');
         setSession(null);
         void startSync(u);
@@ -46,11 +54,41 @@ export default function App() {
 
   if (user === undefined) return <div className="app"><Loading text="Starting up…" /></div>;
   if (!user) return <div className="app"><SignIn /></div>;
-  if (sync === 'loading') return <div className="app"><Loading /></div>;
+  if (sync === 'loading' && !DEV_NO_AUTH) return <div className="app"><Loading /></div>;
+
+  const modebar = (title: string) => (
+    <div className="modebar">
+      <button onClick={() => { setMode(null); setDetail(null); }} aria-label="Back to main menu">‹ Menu</button>
+      <span className="muted small">{title}</span>
+    </div>
+  );
+
+  if (!mode) return <div className="app"><Hub onPick={(m) => { setMode(m); setTab('home'); setLogTab('day'); }} /></div>;
+
+  if (mode === 'log')
+    return (
+      <div className="app">
+        {modebar('My exercises')}
+        {logTab === 'day' ? <LogDay /> : <LogStats />}
+        <nav className="tabs" aria-label="My exercises">
+          <div className="tabs-inner" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            {(['day', 'stats'] as const).map((t) => (
+              <button key={t} className={`tab ${logTab === t ? 'on' : ''}`} aria-current={logTab === t ? 'page' : undefined} onClick={() => setLogTab(t)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  {t === 'day' ? <path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01" /> : ICONS.progress}
+                </svg>
+                {t === 'day' ? 'Log' : 'Stats'}
+              </button>
+            ))}
+          </div>
+        </nav>
+      </div>
+    );
 
   if (!s.onboarded)
     return (
       <div className="app">
+        {modebar('Calisthenics program')}
         <Onboarding onPlacement={() => { setPlacement(true); setTab('tests'); }} />
       </div>
     );
@@ -76,6 +114,7 @@ export default function App() {
 
   return (
     <div className="app">
+      {modebar('Calisthenics program')}
       {tab === 'home' && (
         <Home
           onStart={(b) => setSession({ b, counts: true })}

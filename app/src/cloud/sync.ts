@@ -55,6 +55,16 @@ const byAt = <T extends { at: string }>(xs: T[]) => {
   return [...seen.values()].sort((p, q) => p.at.localeCompare(q.at));
 };
 
+/** Union by id; the most recently updated copy of an entry wins (including deletions). */
+function mergeLog(a: AppState['log'], b: AppState['log']): AppState['log'] {
+  const m = new Map<string, AppState['log'][number]>();
+  [...a, ...b].forEach((e) => {
+    const cur = m.get(e.id);
+    if (!cur || e.updatedAt > cur.updatedAt) m.set(e.id, e);
+  });
+  return [...m.values()].sort((p, q) => (p.day + p.id).localeCompare(q.day + q.id));
+}
+
 export function mergeStates(local: AppState | null, cloud: AppState | null): AppState {
   if (!local) return cloud ?? fresh();
   if (!cloud) return local;
@@ -71,6 +81,8 @@ export function mergeStates(local: AppState | null, cloud: AppState | null): App
     attempts,
     banked: { ...other.banked, ...primary.banked },
     advancedBadge: primary.advancedBadge ?? other.advancedBadge,
+    log: mergeLog(local.log ?? [], cloud.log ?? []),
+    body: !local.body ? cloud.body : !cloud.body ? local.body : local.body.at >= cloud.body.at ? local.body : cloud.body,
   };
 }
 

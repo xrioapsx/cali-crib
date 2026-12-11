@@ -1,6 +1,7 @@
 import { SESSION_TITLE, tierOf } from '../data/program';
 import { TESTS, fmtTime } from '../data/tests';
-import { streak, useAppState } from '../state/store';
+import { dayKey, streak, useAppState } from '../state/store';
+import { fmtDurWords, liveLog, totals } from '../state/log';
 
 const d = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -22,7 +23,19 @@ export function Progress() {
         <div className="card grow"><div className="eyebrow">Sessions</div><div className="big-target" style={{ fontSize: 40 }}>{s.history.length}</div></div>
         <div className="card grow"><div className="eyebrow">Streak</div><div className="big-target" style={{ fontSize: 40 }}>{streak(s)}</div></div>
       </div>
-      <p className="muted small">{totalMin} minutes trained in total. Habits take a median of about 66 days to become automatic — keep showing up.</p>
+      <p className="muted small">{totalMin} minutes trained in total. Your streak counts program sessions and My exercises entries. Habits take a median of about 66 days to become automatic — keep showing up.</p>
+
+      {(() => {
+        const t = totals(liveLog(s).filter((e) => e.day >= dayKey(new Date(Date.now() - 6 * 86400000))), s.body?.kg);
+        return (
+          <div className="card">
+            <div className="row between"><b>My exercises · last 7 days</b><span className="muted small">{t.entries} entries</span></div>
+            <p className="muted small">
+              {t.entries ? `${t.days} active day${t.days === 1 ? '' : 's'} · ${fmtDurWords(t.seconds)}${s.body ? ` · ≈ ${t.kcal} kcal` : ''}` : 'Nothing logged in the last 7 days. Log your own workouts and sports from the main menu.'}
+            </p>
+          </div>
+        );
+      })()}
 
       {s.advancedBadge && <div className="card hero"><b>🏅 Commando badge</b><span className="muted small">Earned {d(s.advancedBadge)}</span></div>}
 

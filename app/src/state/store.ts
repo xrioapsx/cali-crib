@@ -17,6 +17,28 @@ export interface Attempt {
   passed: boolean; // met the target of the tier's gate with good form
 }
 
+/** One entry in "My exercises". Deleted entries stay as tombstones so deletes sync across devices. */
+export interface LogEntry {
+  id: string;
+  day: string; // YYYY-MM-DD (local)
+  act: string; // activity id
+  effort: 0 | 1 | 2; // easy / moderate / hard
+  note?: string;
+  sets?: number;
+  reps?: number;
+  kg?: number; // added weight
+  secs?: number; // timeSets: seconds per set
+  km?: number;
+  meters?: number; // swim
+  stroke?: string;
+  rounds?: number;
+  roundMin?: number;
+  duration?: number; // seconds (distance, swim, match, duration; optional for reps/holds)
+  count?: number; // match: matches / sets / rolls
+  updatedAt: string;
+  deleted?: boolean;
+}
+
 /** Version 2 = military calisthenics program. Older saved progress is ignored (user decision). */
 export const STATE_VERSION = 2;
 
@@ -36,6 +58,8 @@ export interface AppState {
   advancedBadge: string | null; // Commando badge
   placementDone: boolean;
   sound: boolean;
+  log: LogEntry[]; // My exercises
+  body: { kg: number; at: string } | null; // body weight for calorie estimates
 }
 
 export const LEGACY_KEY = 'calisthenics-guru.v1';
@@ -59,6 +83,8 @@ export const fresh = (): AppState => {
     advancedBadge: null,
     placementDone: false,
     sound: true,
+    log: [],
+    body: null,
   };
 };
 
@@ -157,9 +183,12 @@ export function doneToday(s: AppState) {
   return s.history.some((h) => dayKey(h.at) === today);
 }
 
-/** Streak of training days. One missed day in a row is forgiven (grace day). */
+/** Streak of training days (program sessions and My exercises entries). One missed day in a row is forgiven (grace day). */
 export function streak(s: AppState): number {
-  const days = Array.from(new Set(s.history.map((h) => dayKey(h.at)))).sort().reverse();
+  const days = Array.from(new Set([...s.history.map((h) => dayKey(h.at)), ...s.log.filter((e) => !e.deleted).map((e) => e.day)]))
+    .filter((d) => d <= dayKey(new Date()))
+    .sort()
+    .reverse();
   if (!days.length) return 0;
   if (daysBetween(days[0]) > 2) return 0;
   let n = 1;

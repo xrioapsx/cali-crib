@@ -18,6 +18,8 @@ import {
   totalText,
   totals,
 } from '../state/log';
+import { hasWorkout } from '../state/share';
+import { ShareSheet } from './ShareSheet';
 
 const today = () => dayKey(new Date());
 const shiftDay = (day: string, n: number) => {
@@ -38,6 +40,7 @@ export function LogDay() {
   const [day, setDay] = useState(today());
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState<LogEntry | null>(null);
+  const [sharing, setSharing] = useState(false);
   const list = entriesOn(s, day);
   const t = totals(list, s.body?.kg);
   const isToday = day === today();
@@ -45,6 +48,7 @@ export function LogDay() {
   const week = Array.from({ length: 7 }, (_, i) => shiftDay(end, i - 6));
   const logged = new Set(liveLog(s).map((e) => e.day));
 
+  if (sharing) return <ShareSheet day={day} onClose={() => setSharing(false)} />;
   if (editing) return <EntryEditor entry={editing} onClose={() => setEditing(null)} />;
   if (picking)
     return (
@@ -129,6 +133,17 @@ export function LogDay() {
           return <p className="muted small">🐼 {s.panda.name} gained <b className="accent">+{pts}</b> strength {isToday ? 'today' : 'this day'}{pts >= DAILY_CAP ? ' (daily max)' : ''}.</p>;
         })()}
       </div>
+
+      {hasWorkout(s, day) && (
+        <button className="card tap row share-cta" onClick={() => setSharing(true)}>
+          <span style={{ fontSize: 26 }}>📣</span>
+          <div className="grow" style={{ textAlign: 'left' }}>
+            <b>Share {isToday ? 'today’s' : 'this'} workout</b>
+            <div className="muted small">Image card + caption with a quick analysis of your condition</div>
+          </div>
+          <span className="muted">›</span>
+        </button>
+      )}
     </div>
   );
 }

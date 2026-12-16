@@ -243,3 +243,9 @@ table.mini th { color: var(--muted); font-weight: 700; }
 @keyframes pd-eat { 0%, 100% { transform: rotate(-80deg); } 40%, 62% { transform: rotate(-138deg); } }
 @keyframes pd-chew { to { transform: translateY(2px) scaleX(0.9); } }
 @keyframes pd-munch { 40%, 62% { transform: rotate(-3deg) translateY(2px); } }
+
+/* ---------- share ---------- */
+.share-preview { display: grid; place-items: center; min-height: 200px; }
+.share-preview img { width: 100%; max-width: 340px; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.share-caption { font-size: 14px; line-height: 1.45; resize: vertical; font-family: inherit; }
+.share-cta { gap: 14px; width: 100%; text-align: left; }

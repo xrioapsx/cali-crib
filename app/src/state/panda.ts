@@ -16,12 +16,12 @@ export const DECAY = 0.02;
 export const POINTS_PER_LEVEL = 50;
 
 export const STAGES = [
-  { at: 0, name: 'Couch Potato', blurb: 'Round, comfy and holding a donut. Every workout counts!' },
-  { at: 150, name: 'Snack Breaker', blurb: 'Putting the donut down. A little less round already.' },
-  { at: 450, name: 'Rookie', blurb: 'Headband on. Training has officially begun.' },
-  { at: 900, name: 'Fighter', blurb: 'Look at those arms! Real muscle is showing.' },
-  { at: 1500, name: 'Beast', blurb: 'Abs, wristbands and serious strength.' },
-  { at: 2400, name: 'Champion', blurb: 'The title belt. Keep training to hold it!' },
+  { at: 0, name: 'Couch Potato', blurb: 'Lazy, round and munching pizza on the floor. Every workout counts!' },
+  { at: 150, name: 'Snack Breaker', blurb: 'Pizza down, up on its feet: first squats and jumping jacks.' },
+  { at: 450, name: 'Rookie', blurb: 'Headband and gym shorts on. Learns boxing.' },
+  { at: 900, name: 'Fighter', blurb: 'Big arms, chest and the first abs. Dumbbell curls unlocked.' },
+  { at: 1500, name: 'Beast', blurb: 'Six-pack, wristbands and a fierce look.' },
+  { at: 2400, name: 'Champion', blurb: 'Eight-pack and the title belt. Keep training to hold it!' },
 ] as const;
 
 const DAY = 86400000;

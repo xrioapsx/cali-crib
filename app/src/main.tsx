@@ -39,7 +39,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {pandas ? (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 8 }}>
-        {([[0, 'idle', 'tired'], [0, 'squat', 'ok'], [1, 'jacks', 'ok'], [2, 'punch', 'ok'], [3, 'curl', 'ok'], [4, 'flex', 'happy'], [5, 'jacks', 'happy'], [5, 'punch', 'ok'], [3, 'idle', 'tired']] as const).map(([st, mv, md], i) => (
+        {([[0, 'eat', 'ok'], [1, 'squat', 'ok'], [2, 'punch', 'ok'], [3, 'curl', 'ok'], [4, 'flex', 'happy'], [5, 'flex', 'ok'], [5, 'jacks', 'happy'], [3, 'eat', 'tired'], [1, 'idle', 'ok']] as const).map(([st, mv, md], i) => (
           <div key={i} style={{ background: '#14181d', borderRadius: 8, padding: 4, textAlign: 'center', color: '#9aa4b2', fontSize: 12 }}>
             <Panda stage={st} mood={md} move={mv as PandaMove} size={200} />
             stage {st} · {mv} · {md}

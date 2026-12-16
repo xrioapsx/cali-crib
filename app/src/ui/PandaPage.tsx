@@ -15,11 +15,13 @@ import {
 } from '../state/panda';
 import { useAppState } from '../state/store';
 
+export const moveText = (m: keyof typeof MOVE_LABEL) => (m === 'eat' ? 'Eating pizza' : `Doing ${MOVE_LABEL[m]}`);
+
 export function moodText(name: string, p: PandaInfo) {
   if (p.daysInactive < 0) return `${name} is ready to train with you. Log any workout to make ${name} stronger.`;
   if (p.daysInactive === 0) return `${name} trained with you today (+${p.today} strength).`;
   if (!p.decaying) return `${name} is resting. ${FREE_REST_DAYS + 1 - p.daysInactive} more rest day${FREE_REST_DAYS + 1 - p.daysInactive === 1 ? '' : 's'} before strength starts to drop.`;
-  return `${name} hasn’t trained for ${p.daysInactive} days and is losing strength. Log a workout to wake ${name} up!`;
+  return `${name} hasn’t trained for ${p.daysInactive} days, is back on the pizza and losing strength. Log a workout to get ${name} moving!`;
 }
 
 /** Small panda card for the start screen. */
@@ -49,7 +51,7 @@ export function PandaCard({ onOpen }: { onOpen: () => void }) {
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="eyebrow">Level {p.level} · {STAGES[p.stage].name}</div>
           <b style={{ fontSize: 20 }}>{name}</b>
-          <p className="muted small" style={{ margin: '2px 0 8px' }}>{p.mood === 'tired' ? 'Sleepy — needs a workout' : `Doing ${MOVE_LABEL[move]}`}</p>
+          <p className="muted small" style={{ margin: '2px 0 8px' }}>{p.mood === 'tired' ? 'Lazy — back on the snacks' : moveText(move)}</p>
           <div className="progressbar"><div style={{ width: `${Math.max(2, into * 100)}%` }} /></div>
           <div className="muted small" style={{ marginTop: 4 }}>{p.nextAt === null ? `${p.points} strength · max stage` : `${p.points} / ${p.nextAt} strength`}</div>
         </div>
@@ -89,7 +91,7 @@ export function PandaPage({ onClose }: { onClose: () => void }) {
             </h1>
           )}
           <div className="accent" style={{ fontWeight: 800, marginTop: 4 }}>Level {p.level} · {STAGES[p.stage].name}</div>
-          <p className="muted small">{p.mood === 'tired' ? 'Sleeping…' : `Doing ${MOVE_LABEL[move]}`} · knows {movesFor(p.stage).map((m) => MOVE_LABEL[m]).join(', ')}</p>
+          <p className="muted small">{p.mood === 'tired' ? 'Back on the snacks…' : moveText(move)} · {p.stage === 0 ? 'no workouts yet' : `knows ${movesFor(p.stage).map((m) => MOVE_LABEL[m]).join(', ')}`}</p>
         </div>
 
         <div className={`notice ${p.mood === 'tired' ? '' : 'info'} small`}>{moodText(name, p)}</div>

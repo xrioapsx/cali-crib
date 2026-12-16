@@ -231,3 +231,15 @@ table.mini th { color: var(--muted); font-weight: 700; }
 .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 120px; align-items: end; }
 .bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; font-size: 11px; }
 .bar-fill { width: 70%; min-height: 3px; background: var(--accent); border-radius: 6px 6px 2px 2px; }
+/* lazy sitting panda: munches pizza with the left paw, other paw rests on the belly */
+.panda .pd-chew { transform-box: fill-box; transform-origin: 50% 50%; }
+.panda.pose-sit .pd-L .pd-upper { transform: rotate(-40deg); }
+.panda.pose-sit .pd-L .pd-fore { transform: rotate(-95deg); }
+.panda.pose-sit .pd-R .pd-upper { transform: rotate(-26deg); }
+.panda.pose-sit .pd-R .pd-fore { transform: rotate(-72deg); }
+.pd-anim.move-eat .pd-L .pd-fore { animation: pd-eat 2.6s ease-in-out infinite; }
+.pd-anim.move-eat .pd-chew { animation: pd-chew 0.45s ease-in-out infinite alternate; }
+.pd-anim.move-eat .pd-head { animation: pd-munch 2.6s ease-in-out infinite; }
+@keyframes pd-eat { 0%, 100% { transform: rotate(-80deg); } 40%, 62% { transform: rotate(-138deg); } }
+@keyframes pd-chew { to { transform: translateY(2px) scaleX(0.9); } }
+@keyframes pd-munch { 40%, 62% { transform: rotate(-3deg) translateY(2px); } }

@@ -60,6 +60,7 @@ export interface AppState {
   sound: boolean;
   log: LogEntry[]; // My exercises
   body: { kg: number; at: string } | null; // body weight for calorie estimates
+  panda: { name: string; seenStage: number }; // the panda character (its strength is computed from the logs)
 }
 
 export const LEGACY_KEY = 'calisthenics-guru.v1';
@@ -85,6 +86,7 @@ export const fresh = (): AppState => {
     sound: true,
     log: [],
     body: null,
+    panda: { name: 'Bao', seenStage: 0 },
   };
 };
 

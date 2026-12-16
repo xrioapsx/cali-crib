@@ -9,6 +9,7 @@ import { ANIMS } from './figure/poses.ts';
 import { LEGACY_KEY, fresh } from './state/store.ts';
 import { Player } from './ui/Player.tsx';
 import { buildSession } from './data/session.ts';
+import { Panda, type PandaMove } from './figure/Panda.tsx';
 
 // Progress handed over by the old GitHub Pages address (it forwards here with #import=<base64 JSON>).
 // It is stored as "pre-account" progress, which sign-in merges into the account (keeping the further one).
@@ -30,11 +31,22 @@ import { buildSession } from './data/session.ts';
 // Dev-only illustration gallery: open /?gallery
 const gallery = import.meta.env.DEV && new URLSearchParams(location.search).has('gallery');
 // Dev-only workout player preview without signing in: open /?player=fullA (any session kind)
+// Dev-only panda stages: open /?pandas
+const pandas = import.meta.env.DEV && new URLSearchParams(location.search).has('pandas');
 const playerKind = import.meta.env.DEV ? new URLSearchParams(location.search).get('player') : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {playerKind ? (
+    {pandas ? (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 8 }}>
+        {([[0, 'idle', 'tired'], [0, 'squat', 'ok'], [1, 'jacks', 'ok'], [2, 'punch', 'ok'], [3, 'curl', 'ok'], [4, 'flex', 'happy'], [5, 'jacks', 'happy'], [5, 'punch', 'ok'], [3, 'idle', 'tired']] as const).map(([st, mv, md], i) => (
+          <div key={i} style={{ background: '#14181d', borderRadius: 8, padding: 4, textAlign: 'center', color: '#9aa4b2', fontSize: 12 }}>
+            <Panda stage={st} mood={md} move={mv as PandaMove} size={200} />
+            stage {st} · {mv} · {md}
+          </div>
+        ))}
+      </div>
+    ) : playerKind ? (
       <Player
         session={buildSession({ ...fresh(), onboarded: true, level: Number(new URLSearchParams(location.search).get("tier") ?? 2) }, playerKind as Parameters<typeof buildSession>[1])}
         onExit={() => location.reload()}

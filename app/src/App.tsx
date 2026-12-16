@@ -7,6 +7,7 @@ import { buildSession, type BuiltSession } from './data/session';
 import { completeSession, setState, useAppState } from './state/store';
 import { Home } from './ui/Home';
 import { Hub, type Mode } from './ui/Hub';
+import { PandaPage } from './ui/PandaPage';
 import { LogDay, LogStats } from './ui/Log';
 import { ExerciseDetail, Library } from './ui/Library';
 import { More } from './ui/More';
@@ -32,6 +33,7 @@ const DEV_NO_AUTH = import.meta.env.DEV && new URLSearchParams(location.search).
 export default function App() {
   const s = useAppState();
   const [mode, setMode] = useState<Mode | null>(null); // null = start screen with the two main menus
+  const [pandaOpen, setPandaOpen] = useState(false);
   const [logTab, setLogTab] = useState<'day' | 'stats'>('day');
   const [tab, setTab] = useState<Tab>('home');
   const [session, setSession] = useState<{ b: BuiltSession; counts: boolean } | null>(null);
@@ -63,7 +65,8 @@ export default function App() {
     </div>
   );
 
-  if (!mode) return <div className="app"><Hub onPick={(m) => { setMode(m); setTab('home'); setLogTab('day'); }} /></div>;
+  if (!mode && pandaOpen) return <div className="app"><PandaPage onClose={() => setPandaOpen(false)} /></div>;
+  if (!mode) return <div className="app"><Hub onPick={(m) => { setMode(m); setTab('home'); setLogTab('day'); }} onPanda={() => setPandaOpen(true)} /></div>;
 
   if (mode === 'log')
     return (

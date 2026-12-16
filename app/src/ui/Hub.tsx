@@ -1,11 +1,12 @@
 import { tierOf } from '../data/program';
 import { Figure } from '../figure/Figure';
+import { PandaCard } from './PandaPage';
 import { entriesOn } from '../state/log';
 import { dayKey, doneToday, streak, useAppState } from '../state/store';
 
 export type Mode = 'program' | 'log';
 
-export function Hub({ onPick }: { onPick: (m: Mode) => void }) {
+export function Hub({ onPick, onPanda }: { onPick: (m: Mode) => void; onPanda: () => void }) {
   const s = useAppState();
   const st = streak(s);
   const todayCount = entriesOn(s, dayKey(new Date())).length;
@@ -20,6 +21,8 @@ export function Hub({ onPick }: { onPick: (m: Mode) => void }) {
         </div>
         <span className="chip accent" title="Days with a program session or any logged exercise (one missed day is forgiven)">🔥 {st} day{st === 1 ? '' : 's'}</span>
       </div>
+
+      <PandaCard onOpen={onPanda} />
 
       <button className="card tap hero hub-card" onClick={() => onPick('program')}>
         <Figure anim="pushup" size="sm" />

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ACTIVITIES, GROUPS, STROKES, activity, type Activity } from '../data/activities';
 import { dayKey, useAppState, type LogEntry } from '../state/store';
+import { DAILY_CAP, dailyPoints } from '../state/panda';
 import {
   EFFORTS,
   deleteEntry,
@@ -123,6 +124,10 @@ export function LogDay() {
           </div>
         )}
         <button className="btn primary block" onClick={() => setPicking(true)}>+ Add exercise or activity</button>
+        {list.length > 0 && (() => {
+          const pts = Math.round(Math.min(DAILY_CAP, dailyPoints(s).get(day) ?? 0));
+          return <p className="muted small">🐼 {s.panda.name} gained <b className="accent">+{pts}</b> strength {isToday ? 'today' : 'this day'}{pts >= DAILY_CAP ? ' (daily max)' : ''}.</p>;
+        })()}
       </div>
     </div>
   );

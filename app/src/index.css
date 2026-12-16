@@ -155,3 +155,79 @@ table.mini th { color: var(--muted); font-weight: 700; }
 .week button.d { appearance: none; font: inherit; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.1; }
 .numfield { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .numfield .input { text-align: center; font-size: 20px; font-weight: 800; padding: 10px 6px; min-width: 0; }
+
+/* ---------- panda rig ---------- */
+.panda { display: block; margin: 0 auto; overflow: visible; }
+.panda .pd-upper, .panda .pd-fore, .panda .pd-leg { transform-box: view-box; transform-origin: 0 0; transition: transform 0.4s ease; }
+.panda .pd-root, .panda .pd-legs, .panda .pd-breathe, .panda .pd-head, .panda .pd-eyes, .panda .pd-shadow, .panda .pd-ribbon, .panda .pd-sweat, .panda .pd-zzz { transform-box: fill-box; transform-origin: 50% 100%; }
+.panda .pd-eyes { transform-origin: 50% 50%; }
+.panda .pd-ribbon { transform-origin: 0% 50%; }
+.panda .pd-shadow { transform-origin: 50% 50%; }
+/* resting pose */
+.panda .pd-upper { transform: rotate(14deg); }
+.panda .pd-fore { transform: rotate(0deg); }
+.panda.move-flex .pd-upper { transform: rotate(82deg); }
+.panda.move-flex .pd-fore { transform: rotate(100deg); }
+
+.pd-anim .pd-breathe { animation: pd-breathe 3.2s ease-in-out infinite; }
+.pd-anim .pd-eyes { animation: pd-blink 4.5s infinite; }
+.pd-anim .pd-ribbon { animation: pd-flutter 0.5s ease-in-out infinite alternate; }
+.pd-anim .pd-sweat { animation: pd-sweat 1.4s ease-in infinite; }
+.pd-anim .pd-zzz { animation: pd-zzz 2.6s ease-in-out infinite; }
+.pd-anim.mood-tired .pd-head { animation: pd-nod 3.2s ease-in-out infinite; }
+@keyframes pd-breathe { 50% { transform: scale(1.025, 1.015); } }
+@keyframes pd-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes pd-flutter { to { transform: rotate(-14deg); } }
+@keyframes pd-sweat { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes pd-zzz { 0% { transform: translate(0, 4px); opacity: 0.2; } 50% { opacity: 1; } 100% { transform: translate(6px, -8px); opacity: 0.2; } }
+@keyframes pd-nod { 50% { transform: rotate(4deg) translateY(3px); } }
+
+/* squats: body sinks, legs squash, arms reach out for balance */
+.pd-anim.move-squat .pd-root { animation: pd-squat 1.6s ease-in-out infinite; }
+.pd-anim.move-squat .pd-leg { animation: pd-squat-leg 1.6s ease-in-out infinite; }
+.pd-anim.move-squat .pd-upper { animation: pd-squat-arm 1.6s ease-in-out infinite; }
+.pd-anim.move-squat .pd-shadow { animation: pd-shadow-in 1.6s ease-in-out infinite; }
+@keyframes pd-squat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(18px); } }
+@keyframes pd-squat-leg { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.25, 0.7); } }
+@keyframes pd-squat-arm { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(78deg); } }
+@keyframes pd-shadow-in { 50% { transform: scale(1.08, 1.1); } }
+
+/* jumping jacks: hop, legs out, arms overhead */
+.pd-anim.move-jacks .pd-root { animation: pd-hop 1s ease-in-out infinite; }
+.pd-anim.move-jacks .pd-legs { animation: pd-hop 1s ease-in-out infinite; }
+.pd-anim.move-jacks .pd-leg { animation: pd-jack-leg 1s ease-in-out infinite; }
+.pd-anim.move-jacks .pd-upper { animation: pd-jack-arm 1s ease-in-out infinite; }
+.pd-anim.move-jacks .pd-shadow { animation: pd-shadow-out 1s ease-in-out infinite; }
+@keyframes pd-hop { 0%, 50%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-14px); } }
+@keyframes pd-jack-leg { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-14px); } }
+@keyframes pd-jack-arm { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(168deg); } }
+@keyframes pd-shadow-out { 25%, 75% { transform: scale(0.85); } }
+
+/* boxing: alternating punches out to the side, light bounce */
+.pd-anim.move-punch .pd-root { animation: pd-bounce 0.5s ease-in-out infinite; }
+.pd-anim.move-punch .pd-upper { animation: pd-punch 1s ease-in-out infinite; }
+.pd-anim.move-punch .pd-fore { animation: pd-punch-fore 1s ease-in-out infinite; }
+.pd-anim.move-punch .pd-R .pd-upper, .pd-anim.move-punch .pd-R .pd-fore { animation-delay: -0.5s; }
+@keyframes pd-bounce { 50% { transform: translateY(4px); } }
+@keyframes pd-punch { 0%, 45%, 100% { transform: rotate(40deg); } 20% { transform: rotate(98deg); } }
+@keyframes pd-punch-fore { 0%, 45%, 100% { transform: rotate(-120deg); } 20% { transform: rotate(-4deg); } }
+
+/* bicep curls: forearms curl up toward the shoulders */
+.pd-anim.move-curl .pd-upper { animation: none; transform: rotate(10deg); }
+.pd-anim.move-curl .pd-fore { animation: pd-curl 1.4s ease-in-out infinite; }
+.pd-anim.move-curl .pd-R .pd-fore { animation-delay: -0.7s; }
+@keyframes pd-curl { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-145deg); } }
+
+/* flexing: double biceps pose with a pump */
+.pd-anim.move-flex .pd-fore { animation: pd-flex 1.2s ease-in-out infinite; }
+.pd-anim.move-flex .pd-root { animation: pd-bounce 1.2s ease-in-out infinite; }
+@keyframes pd-flex { 0%, 100% { transform: rotate(100deg); } 50% { transform: rotate(80deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-anim *, .pd-anim { animation: none !important; }
+}
+.panda-card { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.panda-card .panda { margin: 0; flex: none; }
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 120px; align-items: end; }
+.bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; font-size: 11px; }
+.bar-fill { width: 70%; min-height: 3px; background: var(--accent); border-radius: 6px 6px 2px 2px; }

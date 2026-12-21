@@ -14,6 +14,7 @@ export interface PostLine {
 
 export interface Post {
   day: string;
+  single: boolean; // one activity rather than the whole day
   dateLabel: string; // "Tue, Dec 16"
   heading: string; // "Today's workout"
   lines: PostLine[];
@@ -94,11 +95,23 @@ function bestOf(e: LogEntry): { score: number; text: string } | null {
   }
 }
 
-export function buildPost(s: AppState, day: string, now = new Date()): Post {
+/** Things that can be shared from a day: the program sessions ("p:<at>") and logged entries (their id). */
+export function shareItems(s: AppState, day: string): { key: string; label: string }[] {
+  return [
+    ...s.history.filter((h) => dayKey(h.at) === day).map((h) => ({ key: `p:${h.at}`, label: `Program · ${SESSION_TITLE[h.kind]}` })),
+    ...entriesOn(s, day)
+      .filter((e) => activity(e.act))
+      .map((e) => ({ key: e.id, label: `${activity(e.act)!.name} · ${summary(e)}` })),
+  ];
+}
+
+/** Builds the post for a whole day, or for one item of it (`only` = a key from shareItems). */
+export function buildPost(s: AppState, day: string, only: string | null = null, now = new Date()): Post {
   const today = dayKey(now);
   const isToday = day === today;
-  const entries = entriesOn(s, day);
-  const sessions = s.history.filter((h) => dayKey(h.at) === day);
+  const single = only !== null;
+  const entries = entriesOn(s, day).filter((e) => !single || e.id === only);
+  const sessions = s.history.filter((h) => dayKey(h.at) === day && (!single || `p:${h.at}` === only));
   const kg = s.body?.kg;
 
   // ---- what was done ----
@@ -127,7 +140,7 @@ export function buildPost(s: AppState, day: string, now = new Date()): Post {
   );
 
   // tests passed this day
-  Object.entries(s.attempts).forEach(([id, list]) =>
+  if (!single) Object.entries(s.attempts).forEach(([id, list]) =>
     list.filter((x) => x.passed && dayKey(x.at) === day).forEach(() => insights.push(`Passed the ${TESTS.find((t) => t.id === id)?.name.toLowerCase() ?? id} test 🎖️`)),
   );
 
@@ -147,12 +160,25 @@ export function buildPost(s: AppState, day: string, now = new Date()): Post {
   }
   if (record) insights.push(record);
   else if (first && before.length) insights.push(`First ${first.toLowerCase()} session logged 🎉`);
+  else if (single && entries[0]) {
+    // compare with the last time this activity was done
+    const e = entries[0];
+    const prev = before.filter((x) => x.act === e.act).sort((a, b) => b.day.localeCompare(a.day) || b.updatedAt.localeCompare(a.updatedAt))[0];
+    const now1 = bestOf(e);
+    const was = prev && bestOf(prev);
+    if (now1 && was && now1.score > was.score) insights.push(`Better than last time (${summary(prev)}) 📈`);
+    else if (prev) insights.push(`Last time: ${summary(prev)}`);
+  }
+  if (single && sessions[0]) {
+    const n = s.history.filter((h) => dayKey(h.at) <= day).length;
+    insights.push(`Program session #${n} done ✅`);
+  }
 
   // bigger than usual?
   const mins = minutesByDay(s);
   const past = [...mins.entries()].filter(([d, m]) => d < day && d >= shift(day, -28) && m > 0).map(([, m]) => m);
   const todayMin = seconds / 60;
-  if (past.length >= 3 && todayMin > 0) {
+  if (!single && past.length >= 3 && todayMin > 0) {
     const avg = past.reduce((a, b) => a + b, 0) / past.length;
     const x = todayMin / avg;
     if (x >= 1.9) insights.push(`${Math.round(x * 10) / 10}× my usual training time`);
@@ -172,7 +198,7 @@ export function buildPost(s: AppState, day: string, now = new Date()): Post {
       else if (g && CARDIO.includes(g)) cardio += activeSeconds(e);
     });
   const total = strength + cardio;
-  if (total > 20 * 60) {
+  if (!single && total > 20 * 60) {
     const sp = strength / total;
     if (sp >= 0.8) insights.push('Mostly strength this week. Next: some cardio 🏃');
     else if (sp <= 0.2) insights.push('Mostly cardio this week. Next: some strength work 💪');
@@ -185,7 +211,11 @@ export function buildPost(s: AppState, day: string, now = new Date()): Post {
     (panda.nextAt !== null ? `, ${panda.nextAt - panda.points} pts to ${STAGES[panda.stage + 1].name}` : ' — top stage!');
 
   const dateLabel = new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  const heading = isToday ? 'Today’s workout' : day === shift(today, -1) ? 'Yesterday’s workout' : 'Workout';
+  const heading = single
+    ? sessions[0]
+      ? SESSION_TITLE[sessions[0].kind]
+      : (activity(entries[0]?.act ?? '')?.name ?? 'Workout')
+    : isToday ? 'Today’s workout' : day === shift(today, -1) ? 'Yesterday’s workout' : 'Workout';
 
   const groups = new Set<Group>(entries.map((e) => activity(e.act)?.group).filter(Boolean) as Group[]);
   if (sessions.length) groups.add('bodyweight');
@@ -207,7 +237,7 @@ export function buildPost(s: AppState, day: string, now = new Date()): Post {
     tags.join(' '),
   ].join('\n');
 
-  return { day, dateLabel, heading, lines, seconds, kcal: cal, streak: st, condition, insights: top, pandaLine, panda, pandaName: s.panda.name, caption };
+  return { day, single, dateLabel, heading, lines, seconds, kcal: cal, streak: st, condition, insights: top, pandaLine, panda, pandaName: s.panda.name, caption };
 }
 
 /** Streak as it stood at the end of a past day (same rule as streak(): one missed day is forgiven). */

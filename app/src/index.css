@@ -245,7 +245,8 @@ table.mini th { color: var(--muted); font-weight: 700; }
 @keyframes pd-munch { 40%, 62% { transform: rotate(-3deg) translateY(2px); } }
 
 /* ---------- share ---------- */
-.share-preview { display: grid; place-items: center; min-height: 200px; }
-.share-preview img { width: 100%; max-width: 340px; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.share-preview { display: grid; place-items: center; min-height: 200px; padding: 18px; border-radius: 16px; border: 1px solid var(--line);
+  background: repeating-conic-gradient(#3a414b 0% 25%, #252a31 0% 50%) 50% / 22px 22px; } /* checkerboard shows the transparency */
+.share-preview img { width: 100%; max-width: 380px; }
 .share-caption { font-size: 14px; line-height: 1.45; resize: vertical; font-family: inherit; }
 .share-cta { gap: 14px; width: 100%; text-align: left; }

@@ -84,6 +84,7 @@ export function mergeStates(local: AppState | null, cloud: AppState | null): App
     log: mergeLog(local.log ?? [], cloud.log ?? []),
     body: !local.body ? cloud.body : !cloud.body ? local.body : local.body.at >= cloud.body.at ? local.body : cloud.body,
     age: !local.age ? (cloud.age ?? null) : !cloud.age ? local.age : local.age.at >= cloud.age.at ? local.age : cloud.age,
+    runPlan: !local.runPlan ? (cloud.runPlan ?? null) : !cloud.runPlan ? local.runPlan : local.runPlan.updatedAt >= cloud.runPlan.updatedAt ? local.runPlan : cloud.runPlan,
   };
 }
 

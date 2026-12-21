@@ -2,14 +2,17 @@ import { tierOf } from '../data/program';
 import { Figure } from '../figure/Figure';
 import { PandaCard } from './PandaPage';
 import { entriesOn } from '../state/log';
+import { activePlan, buildPlan, goalName } from '../state/runplan';
 import { dayKey, doneToday, streak, useAppState } from '../state/store';
 
-export type Mode = 'program' | 'log';
+export type Mode = 'program' | 'log' | 'run';
 
 export function Hub({ onPick, onPanda }: { onPick: (m: Mode) => void; onPanda: () => void }) {
   const s = useAppState();
   const st = streak(s);
   const todayCount = entriesOn(s, dayKey(new Date())).length;
+  const plan = activePlan(s);
+  const todayRun = plan ? buildPlan(plan).flatMap((w) => w.sessions).find((x) => x.day === dayKey(new Date()) && x.type !== 'cali') : undefined;
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   return (
@@ -41,6 +44,17 @@ export function Hub({ onPick, onPanda }: { onPick: (m: Mode) => void; onPanda: (
         <h2 className="title">My exercises</h2>
         <p className="muted small">
           {todayCount ? `${todayCount} logged today. ` : ''}Log your own workouts and sports — push-ups, running, padel, swimming, boxing and more.
+        </p>
+      </button>
+
+      <button className="card tap hub-card" onClick={() => onPick('run')}>
+        <Figure anim="high_knees" size="sm" />
+        <div className="eyebrow accent">3 · Run</div>
+        <h2 className="title">Run plan</h2>
+        <p className="muted small">
+          {plan
+            ? `${goalName(plan.goalKm)} on ${new Date(`${plan.raceDate}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}. Today: ${todayRun ? todayRun.title : 'rest day'}.`
+            : 'A week-by-week plan to your next 5K, 10K, half or marathon, built from your logged runs.'}
         </p>
       </button>
     </div>

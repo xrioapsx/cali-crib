@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { MAX_TIER, ROTATION, type AnyKind, type SessionKind } from '../data/program';
 import { GATES, TESTS, gateFor, type TestId } from '../data/tests';
+import type { RunPlanSettings } from './runplan';
 
 export interface SessionLog {
   at: string; // ISO timestamp
@@ -66,6 +67,7 @@ export interface AppState {
   body: { kg: number; at: string } | null; // body weight for calorie estimates
   age: { years: number; at: string } | null; // for heart-rate based effort of imported activities
   panda: { name: string; seenStage: number }; // the panda character (its strength is computed from the logs)
+  runPlan: RunPlanSettings | null; // the Run plan menu (weeks are computed from these settings)
 }
 
 export const LEGACY_KEY = 'calisthenics-guru.v1';
@@ -93,6 +95,7 @@ export const fresh = (): AppState => {
     body: null,
     age: null,
     panda: { name: 'Bao', seenStage: 0 },
+    runPlan: null,
   };
 };
 

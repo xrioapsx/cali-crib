@@ -9,6 +9,7 @@ import { Home } from './ui/Home';
 import { Hub, type Mode } from './ui/Hub';
 import { PandaPage } from './ui/PandaPage';
 import { LogDay, LogStats } from './ui/Log';
+import { RunPlan } from './ui/RunPlan';
 import { ExerciseDetail, Library } from './ui/Library';
 import { More } from './ui/More';
 import { Onboarding } from './ui/Onboarding';
@@ -67,6 +68,14 @@ export default function App() {
 
   if (!mode && pandaOpen) return <div className="app"><PandaPage onClose={() => setPandaOpen(false)} /></div>;
   if (!mode) return <div className="app"><Hub onPick={(m) => { setMode(m); setTab('home'); setLogTab('day'); }} onPanda={() => setPandaOpen(true)} /></div>;
+
+  if (mode === 'run')
+    return (
+      <div className="app">
+        {modebar('Run plan')}
+        <RunPlan onLog={() => { setMode('log'); setLogTab('day'); }} onProgram={() => { setMode('program'); setTab('home'); }} />
+      </div>
+    );
 
   if (mode === 'log')
     return (

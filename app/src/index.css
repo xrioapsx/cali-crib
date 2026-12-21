@@ -252,3 +252,16 @@ table.mini th { color: var(--muted); font-weight: 700; }
 .card.share-cta { flex-direction: row; align-items: center; gap: 14px; width: 100%; text-align: left; }
 .import-steps { margin: 6px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 details summary { cursor: pointer; padding: 6px 0; }
+
+/* ---------- run plan ---------- */
+.plan-week { padding: 0; gap: 0; }
+.plan-week.now { border-color: var(--accent); }
+.plan-week-head { appearance: none; border: 0; background: none; color: var(--text); font: inherit; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px; cursor: pointer; text-align: left; }
+.plan-week .list { padding: 0 16px 6px; }
+.plan-session { padding: 9px 0; }
+.plan-icon { width: 28px; text-align: center; font-size: 18px; flex: none; }
+.plan-mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14px; flex: none; border: 2px solid var(--line); color: var(--muted); }
+.plan-mark.done { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.plan-mark.today { border-color: var(--accent); color: var(--accent); }
+.plan-session.missed b { color: var(--muted); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }

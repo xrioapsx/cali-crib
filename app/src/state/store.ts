@@ -35,6 +35,10 @@ export interface LogEntry {
   roundMin?: number;
   duration?: number; // seconds (distance, swim, match, duration; optional for reps/holds)
   count?: number; // match: matches / sets / rolls
+  hr?: number; // average heart rate (imported)
+  src?: 'strava' | 'garmin'; // imported from a Strava / Garmin Connect export
+  ext?: string; // the activity's id in that export, so re-importing never duplicates
+  imp?: string; // day it was imported (YYYY-MM-DD)
   updatedAt: string;
   deleted?: boolean;
 }
@@ -60,6 +64,7 @@ export interface AppState {
   sound: boolean;
   log: LogEntry[]; // My exercises
   body: { kg: number; at: string } | null; // body weight for calorie estimates
+  age: { years: number; at: string } | null; // for heart-rate based effort of imported activities
   panda: { name: string; seenStage: number }; // the panda character (its strength is computed from the logs)
 }
 
@@ -86,6 +91,7 @@ export const fresh = (): AppState => {
     sound: true,
     log: [],
     body: null,
+    age: null,
     panda: { name: 'Bao', seenStage: 0 },
   };
 };
@@ -185,9 +191,18 @@ export function doneToday(s: AppState) {
   return s.history.some((h) => dayKey(h.at) === today);
 }
 
+/** Imported activities only feed the panda and the streak when they are no older than 30 days before the import (user decision). */
+export function countsForProgress(e: LogEntry) {
+  if (e.deleted) return false;
+  if (!e.imp) return true;
+  const cut = new Date(`${e.imp}T12:00:00`);
+  cut.setDate(cut.getDate() - 30);
+  return e.day >= dayKey(cut);
+}
+
 /** Streak of training days (program sessions and My exercises entries). One missed day in a row is forgiven (grace day). */
 export function streak(s: AppState): number {
-  const days = Array.from(new Set([...s.history.map((h) => dayKey(h.at)), ...s.log.filter((e) => !e.deleted).map((e) => e.day)]))
+  const days = Array.from(new Set([...s.history.map((h) => dayKey(h.at)), ...s.log.filter(countsForProgress).map((e) => e.day)]))
     .filter((d) => d <= dayKey(new Date()))
     .sort()
     .reverse();

@@ -100,6 +100,8 @@ export const ACTIVITIES: Activity[] = [
   gym('leg_press', 'Leg press'),
 
   // Cardio — distance + time
+  { id: 'strength_session', name: 'Strength training session', group: 'gym', measure: 'duration', met: LIFT },
+  { id: 'workout', name: 'Other workout', group: 'classes', measure: 'duration', met: [3.5, 5.0, 7.0] },
   { id: 'run', name: 'Running', group: 'cardio', measure: 'distance', met: [8.3, 9.8, 11.8], speed: 'run' },
   { id: 'treadmill', name: 'Treadmill run', group: 'cardio', measure: 'distance', met: [8.3, 9.8, 11.8], speed: 'run' },
   { id: 'trail_run', name: 'Trail running', group: 'cardio', measure: 'distance', met: [9.0, 10.5, 12.5], speed: 'run' },

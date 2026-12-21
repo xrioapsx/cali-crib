@@ -20,6 +20,7 @@ import {
 } from '../state/log';
 import { hasWorkout } from '../state/share';
 import { ShareSheet } from './ShareSheet';
+import { ImportSheet } from './Import';
 
 const today = () => dayKey(new Date());
 const shiftDay = (day: string, n: number) => {
@@ -41,6 +42,7 @@ export function LogDay() {
   const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState<LogEntry | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [importing, setImporting] = useState(false);
   const list = entriesOn(s, day);
   const t = totals(list, s.body?.kg);
   const isToday = day === today();
@@ -48,6 +50,7 @@ export function LogDay() {
   const week = Array.from({ length: 7 }, (_, i) => shiftDay(end, i - 6));
   const logged = new Set(liveLog(s).map((e) => e.day));
 
+  if (importing) return <ImportSheet onClose={() => setImporting(false)} />;
   if (sharing) return <ShareSheet day={day} onClose={() => setSharing(false)} />;
   if (editing) return <EntryEditor entry={editing} onClose={() => setEditing(null)} />;
   if (picking)
@@ -118,7 +121,7 @@ export function LogDay() {
                     <div className="grow">
                       <div style={{ fontWeight: 700 }}>{a.name}</div>
                       <div className="small">{summary(e)}</div>
-                      <div className="muted small">{EFFORTS[e.effort]}{k !== null ? ` · ≈ ${k} kcal` : ''}{e.note ? ` · ${e.note}` : ''}</div>
+                      <div className="muted small">{EFFORTS[e.effort]}{k !== null ? ` · ≈ ${k} kcal` : ''}{e.hr ? ` · ♥ ${e.hr}` : ''}{e.src ? ` · ${e.src === 'strava' ? 'Strava' : 'Garmin'}` : ''}{e.note ? ` · ${e.note}` : ''}</div>
                     </div>
                     <span className="muted">›</span>
                   </button>
@@ -139,11 +142,13 @@ export function LogDay() {
           <span style={{ fontSize: 26 }}>📣</span>
           <div className="grow" style={{ textAlign: 'left' }}>
             <b>Share {isToday ? 'today’s' : 'this'} workout</b>
-            <div className="muted small">Image card + caption with a quick analysis of your condition</div>
+            <div className="muted small">See-through PNG sticker + caption with a quick analysis</div>
           </div>
           <span className="muted">›</span>
         </button>
       )}
+
+      <button className="btn small ghost" style={{ alignSelf: 'center' }} onClick={() => setImporting(true)}>⇪ Import from Strava or Garmin</button>
     </div>
   );
 }
@@ -153,9 +158,12 @@ function blankEntry(a: Activity, day: string, log: LogEntry[]): LogEntry {
   const last = [...log].filter((e) => e.act === a.id && !e.deleted).sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))[0];
   const base: LogEntry = { id: newId(), day, act: a.id, effort: 1, updatedAt: '' };
   if (last) {
-    const { id: _id, day: _d, note: _n, updatedAt: _u, ...rest } = last;
-    void _id; void _d; void _n; void _u;
-    return { ...base, ...rest };
+    // copy the numbers only, never the import markers of an imported entry
+    const { id: _id, day: _d, note: _n, updatedAt: _u, src: _s, ext: _x, imp: _i, hr: _h, ...rest } = last;
+    void _id; void _d; void _n; void _u; void _s; void _x; void _i; void _h;
+    const e = { ...base, ...rest };
+    if (a.measure === 'rounds' && !e.rounds) return { ...e, rounds: 3, roundMin: 3, duration: undefined };
+    return e;
   }
   switch (a.measure) {
     case 'reps': return { ...base, sets: 3, reps: 10 };

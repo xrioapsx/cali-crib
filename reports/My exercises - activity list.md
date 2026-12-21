@@ -25,10 +25,20 @@ Measurement choices follow what popular trackers record: Strava/Garmin use dista
 **Rounds:** boxing, Muay Thai, kickboxing, MMA, jump rope, shadow boxing
 **Martial arts — session time (+ rolls/rounds sparred):** BJJ, judo, wrestling, karate, taekwondo
 **Racket & team sports — match time (+ matches/sets):** padel, tennis, badminton, squash, table tennis, pickleball, football, futsal, basketball, volleyball
-**Classes & other — duration:** yoga, Pilates, HIIT class, Zumba/dance, stretching, climbing/bouldering, skateboarding, surfing, golf
+**Classes & other — duration:** yoga, Pilates, HIIT class, Zumba/dance, stretching, climbing/bouldering, skateboarding, surfing, golf, other workout
+
+**Added 2026-12-21 for imports (duration):** strength training session (Gym & weights), other workout (Classes & other) — catch-alls for Strava/Garmin types with no match.
 
 ## How it works
 
 - Opening the app shows two cards: **CaliCrib program** (everything that exists now) and **My exercises**.
 - My exercises: today's list by default; a calendar picks any other day. Add, edit or delete entries.
 - A day with a program session **or** any logged entry keeps the streak. Progress shows totals (e.g. km run, push-ups done, hours of padel).
+
+## Import from Strava or Garmin (added 2026-12-21)
+
+- Files: Strava bulk export `activities.csv`, or Garmin Connect web → Activities → All Activities → Export CSV. Read on the device; nothing is uploaded except the imported entries.
+- Effort from average heart rate as % of max HR (208 − 0.7 × age, age asked once): < 64% Easy, 64–76% Moderate, ≥ 77% Hard (ACSM bands). No heart rate → Moderate.
+- An imported activity replaces a hand-logged entry of the same activity on the same day. Re-importing never duplicates; a workout already imported from the other service (same day + activity, time within 10%) is skipped.
+- Imported activities older than 30 days before the import show in Log and Stats but don't count toward the panda or the streak.
+- Log capped at 3,000 entries (Firestore 1 MiB document limit); newest imported first.

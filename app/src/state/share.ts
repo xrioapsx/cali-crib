@@ -5,7 +5,7 @@ import { TESTS } from '../data/tests';
 import { activity, type Group } from '../data/activities';
 import { DAILY_CAP, STAGES, computePanda, dailyPoints, type PandaInfo } from './panda';
 import { activeSeconds, entriesOn, fmtDur, fmtDurWords, kcal, liveLog, summary } from './log';
-import { dayKey, streak, type AppState, type LogEntry } from './store';
+import { countsForProgress, dayKey, streak, type AppState, type LogEntry } from './store';
 
 export interface PostLine {
   name: string;
@@ -242,7 +242,7 @@ export function buildPost(s: AppState, day: string, only: string | null = null, 
 
 /** Streak as it stood at the end of a past day (same rule as streak(): one missed day is forgiven). */
 function streakAt(s: AppState, day: string) {
-  const days = new Set([...s.history.map((h) => dayKey(h.at)), ...liveLog(s).map((e) => e.day)]);
+  const days = new Set([...s.history.map((h) => dayKey(h.at)), ...s.log.filter(countsForProgress).map((e) => e.day)]);
   if (!days.has(day)) return 0;
   let n = 1;
   let d = day;

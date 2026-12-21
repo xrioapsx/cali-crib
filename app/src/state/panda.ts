@@ -5,7 +5,7 @@
 // - 2 rest days are free; from the 3rd inactive day in a row it loses 2% of its points per day.
 import type { PandaMood } from '../figure/Panda';
 import { activeSeconds, liveLog } from './log';
-import { dayKey, setState, type AppState } from './store';
+import { countsForProgress, dayKey, setState, type AppState } from './store';
 
 export const EFFORT_MULT = [1, 1.5, 2] as const;
 export const PROGRAM_MULT = 1.5;
@@ -36,7 +36,7 @@ export function dailyPoints(s: AppState): Map<string, number> {
   const m = new Map<string, number>();
   const add = (day: string, p: number) => p > 0 && m.set(day, (m.get(day) ?? 0) + p);
   s.history.forEach((h) => add(dayKey(h.at), (h.seconds / 60) * PROGRAM_MULT));
-  liveLog(s).forEach((e) => add(e.day, (activeSeconds(e) / 60) * EFFORT_MULT[e.effort]));
+  liveLog(s).filter(countsForProgress).forEach((e) => add(e.day, (activeSeconds(e) / 60) * EFFORT_MULT[e.effort]));
   Object.values(s.attempts).flat().forEach((a) => a.passed && add(dayKey(a.at), TEST_BONUS));
   return m;
 }

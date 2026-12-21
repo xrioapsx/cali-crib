@@ -83,6 +83,7 @@ export function mergeStates(local: AppState | null, cloud: AppState | null): App
     advancedBadge: primary.advancedBadge ?? other.advancedBadge,
     log: mergeLog(local.log ?? [], cloud.log ?? []),
     body: !local.body ? cloud.body : !cloud.body ? local.body : local.body.at >= cloud.body.at ? local.body : cloud.body,
+    age: !local.age ? (cloud.age ?? null) : !cloud.age ? local.age : local.age.at >= cloud.age.at ? local.age : cloud.age,
   };
 }
 

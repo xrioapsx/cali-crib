@@ -249,4 +249,6 @@ table.mini th { color: var(--muted); font-weight: 700; }
   background: repeating-conic-gradient(#3a414b 0% 25%, #252a31 0% 50%) 50% / 22px 22px; } /* checkerboard shows the transparency */
 .share-preview img { width: 100%; max-width: 380px; }
 .share-caption { font-size: 14px; line-height: 1.45; resize: vertical; font-family: inherit; }
-.share-cta { gap: 14px; width: 100%; text-align: left; }
+.card.share-cta { flex-direction: row; align-items: center; gap: 14px; width: 100%; text-align: left; }
+.import-steps { margin: 6px 0 4px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+details summary { cursor: pointer; padding: 6px 0; }

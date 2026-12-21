@@ -20,6 +20,10 @@ export function deleteEntry(id: string) {
   }));
 }
 
+export function setAge(years: number) {
+  setState((s) => ({ ...s, age: { years, at: new Date().toISOString() } }));
+}
+
 export function setBodyKg(kg: number) {
   setState((s) => ({ ...s, body: { kg, at: new Date().toISOString() } }));
 }
@@ -78,6 +82,7 @@ export function summary(e: LogEntry): string {
     case 'swim':
       return [e.meters ? `${e.meters} m` : null, e.stroke, e.duration ? fmtDur(e.duration) : null, paceText(a, e)].filter(Boolean).join(' · ');
     case 'rounds':
+      if (!e.rounds) return fmtDurWords(e.duration ?? 0); // imported: time only
       return `${e.rounds} × ${e.roundMin} min = ${fmtDurWords(activeSeconds(e))}`;
     case 'match':
       return [fmtDurWords(e.duration ?? 0), e.count ? `${e.count} ${(a.countLabel ?? '').split(' ')[0].toLowerCase()}` : null].filter(Boolean).join(' · ');
